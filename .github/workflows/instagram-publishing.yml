@@ -1,0 +1,90 @@
+name: Instagram publishing
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/instagram-publishing.yml'
+      - 'scripts/instagram-publish*.mjs'
+      - 'scripts/instagram-workflow.mjs'
+      - 'test/instagram-publisher.test.mjs'
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Preview, approve an exact revision, or process the oldest due post
+        type: choice
+        required: true
+        options: [preview, approve, process]
+      post_id:
+        description: Manifest ID for preview or approval
+        type: string
+        required: false
+      approval_revision:
+        description: Exact SHA-256 from the reviewed preview
+        type: string
+        required: false
+  schedule:
+    - cron: '13,43 * * * *'
+permissions: {}
+jobs:
+  test:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test test/instagram-publisher.test.mjs test/instagram.test.js
+  preview:
+    if: github.event_name == 'workflow_dispatch' && inputs.action == 'preview'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/instagram-workflow.mjs preview
+        env:
+          INSTAGRAM_POST_ID: ${{ inputs.post_id }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instagram-review
+          path: instagram-preview.html
+          if-no-files-found: error
+          retention-days: 14
+  queue:
+    if: github.ref == 'refs/heads/main' && (inputs.action == 'approve' || ((github.event_name == 'schedule' || inputs.action == 'process') && vars.INSTAGRAM_PUBLISH_ENABLED == 'true'))
+    concurrency:
+      group: instagram-publishing-state
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - if: inputs.action == 'approve'
+        run: node scripts/instagram-workflow.mjs approve
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          INSTAGRAM_POST_ID: ${{ inputs.post_id }}
+          INSTAGRAM_APPROVAL_REVISION: ${{ inputs.approval_revision }}
+      - if: github.event_name == 'schedule' || inputs.action == 'process'
+        run: node scripts/instagram-workflow.mjs process
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          INSTAGRAM_PUBLISH_ENABLED: ${{ vars.INSTAGRAM_PUBLISH_ENABLED }}
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
