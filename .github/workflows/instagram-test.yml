@@ -16,7 +16,7 @@ jobs:
             echo "Missing INSTAGRAM_ACCESS_TOKEN or INSTAGRAM_USER_ID"
             exit 1
           fi
-          res=$(curl -sS -w "\nHTTP:%{http_code}" "https://graph.instagram.com/v27.0/${INSTAGRAM_USER_ID}?fields=id,username,media_count&access_token=${INSTAGRAM_ACCESS_TOKEN}")
+          res=$(curl -sS -w "\nHTTP:%{http_code}" "https://graph.facebook.com/v27.0/${INSTAGRAM_USER_ID}?fields=id,username,media_count&access_token=${INSTAGRAM_ACCESS_TOKEN}")
           echo "$res"
           code=$(echo "$res" | tail -n1 | sed 's/HTTP://')
           if [ "$code" != "200" ]; then
