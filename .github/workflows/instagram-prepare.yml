@@ -1,0 +1,33 @@
+name: Instagram Preview
+
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "Manifest slug in public/instagram/<slug>/ to preview"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Dry-run preview of Instagram manifest
+        env:
+          DRY_RUN: "1"
+        run: node scripts/instagram_publish.mjs "${{ inputs.slug }}"
+      - name: Upload preview assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: instagram-preview-${{ inputs.slug }}
+          path: public/instagram/${{ inputs.slug }}/
+          retention-days: 7
