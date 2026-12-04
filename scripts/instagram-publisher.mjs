@@ -34,7 +34,7 @@ export function validatePost(input) {
 }
 
 export const revisionFor = post => sha256(JSON.stringify(validatePost(post)));
-export const fingerprintFor = post => sha256(JSON.stringify([post.type, post.assets.map(asset => asset.sha256)]));
+export const fingerprintFor = post => sha256(JSON.stringify([post.type, post.assets.map(asset => asset.sha256).sort()]));
 export const assetUrl = asset => 'https://raw.githubusercontent.com/' + repository + '/' + asset.commit + '/' + asset.path;
 
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
