@@ -1,0 +1,24 @@
+name: Test Instagram API Connection
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test-instagram:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Instagram Graph API
+        env:
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+        run: |
+          if [ -z "$INSTAGRAM_ACCESS_TOKEN" ] || [ -z "$INSTAGRAM_USER_ID" ]; then
+            echo "Missing INSTAGRAM_ACCESS_TOKEN or INSTAGRAM_USER_ID"
+            exit 1
+          fi
+          res=$(curl -sS -w "\nHTTP:%{http_code}" "https://graph.facebook.com/v27.0/${INSTAGRAM_USER_ID}?fields=id,username,media_count&access_token=${INSTAGRAM_ACCESS_TOKEN}")
+          echo "$res"
+          code=$(echo "$res" | tail -n1 | sed 's/HTTP://')
+          if [ "$code" != "200" ]; then
+            exit 1
+          fi
