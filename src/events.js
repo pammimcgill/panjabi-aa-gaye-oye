@@ -245,7 +245,7 @@ export function eventPage(event, { origin = '', media = [], similar = [], mediaF
   const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Event', name: event.title, description, startDate: event.startsAt,
     ...(event.endsAt ? { endDate: event.endsAt } : {}), eventStatus: 'https://schema.org/EventScheduled', url,
     location: { '@type': 'Place', name: event.venue || event.city, address: { '@type': 'PostalAddress', streetAddress: event.venueAddress || undefined, addressLocality: event.city || undefined, addressRegion: event.region === 'Vancouver' ? 'BC' : 'WA' } },
-    ...(event.imageUrl ? { image: [event.imageUrl] } : {}), ...(performer ? { performer } : {}), offers: { '@type': 'Offer', url: event.ticketUrl }
+    ...(event.imageUrl ? { image: [event.imageUrl] } : {}), ...(performer ? { performer } : {})
   }).replace(/</g, '\\u003c');
   const mapQuery = encodeURIComponent([event.venueAddress, event.venue, event.city].filter(Boolean).join(', '));
   const shareText = encodeURIComponent(`${event.title} — ${fmt(event.startsAt, { month: 'short', day: 'numeric' })}`);
