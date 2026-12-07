@@ -19,8 +19,8 @@ test('the history page is a simple chronological article list without chapter ro
   // the API returns items newest first
   const items = [
     { id: 'ext', title: 'External reading', dek: 'd', url: 'https://sikhri.org/a', internal: false, source: 'Sikh Research Institute', publishedAt: '2026-01-10T00:00:00Z', topics: [] },
-    item(1, 1947, { chapter: 'The doors reopen', chapterNumber: 4, chapterSpan: '1947 to 1967' }),
-    item(2, 1907, { chapter: 'The first arrivals', chapterNumber: 1, chapterSpan: '1897 to 1907' }),
+    item(1, 1947, { chapter: 'The doors reopen', chapterNumber: 1, chapterSpan: '1947 to 1967' }),
+    item(2, 1907, { chapter: 'The first arrivals', chapterNumber: 4, chapterSpan: '1897 to 1907' }),
     item(3, 1914, { chapter: 'Putting down roots', chapterNumber: 2, chapterSpan: '1908 to 1914' }),
     item(4, null, { chapter: 'Culture and heritage', chapterNumber: 99 })
   ];

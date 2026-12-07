@@ -49,7 +49,12 @@ export async function mountStories(section){
     return !q||`${x.title} ${x.dek} ${x.source} ${(x.topics||[]).join(' ')} ${x.year||''}`.toLowerCase().includes(q);
   };
   const chapterOf=x=>x.chapterNumber??(x.internal?99:100);
-  const byTimeline=(a,b)=>chapterOf(a)-chapterOf(b)||(a.year||9999)-(b.year||9999)||new Date(b.publishedAt)-new Date(a.publishedAt);
+  const byTimeline=(a,b)=>{
+    const yearA=Number(a.year),yearB=Number(b.year),datedA=Number.isFinite(yearA)&&yearA>0,datedB=Number.isFinite(yearB)&&yearB>0;
+    if(datedA&&datedB&&yearA!==yearB)return yearA-yearB;
+    if(datedA!==datedB)return datedA?-1:1;
+    return chapterOf(a)-chapterOf(b)||new Date(b.publishedAt)-new Date(a.publishedAt);
+  };
   const card=(x,lead)=>{
     const own=Boolean(x.internal);
     const meta=isNews?`${esc(x.source)} · ${esc(timeAgo(x.publishedAt))}`:own?`${x.year?`<strong class="year">${esc(x.year)}</strong> · `:''}Our article · ${esc(x.minutes||1)} min read`:`${esc(x.source)} · Reading link`;
