@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 function fakePage() {
   const make = () => { const listeners = {}; return { innerHTML: '', textContent: '', classList: { add() {}, remove() {}, toggle() {} }, dataset: {},
     addEventListener(type, fn) { (listeners[type] = listeners[type] || []).push(fn); }, fire(type, event) { (listeners[type] || []).forEach(fn => fn(event)); },
-    querySelectorAll: () => [], setAttribute() {} }; };
+    querySelector: () => null, querySelectorAll: () => [], setAttribute() {} }; };
   const els = { '#storyGrid': make(), '#loadingState': make(), '#errorState': make(), '#storyCount': make(), '#storyTools': make(), '#loadMore': make() };
   globalThis.document = { querySelector: q => els[q] || null };
   return els;
