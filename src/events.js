@@ -20,6 +20,14 @@ export function eventIdFromSlug(slug = '') {
   return String(slug).match(/^(evt-[a-z0-9]+)(?:-|$)/i)?.[1] || '';
 }
 
+function ticketPriceOf(raw) {
+  try {
+    const p=JSON.parse(raw);
+    if(p?.currency==='CAD' && Number.isFinite(p.min) && Number.isFinite(p.max) && p.min>=0 && p.min<=p.max) return p;
+  } catch {}
+  return null;
+}
+
 export function rowToEvent(row) {
   const safeHttp = value => /^https?:\/\//i.test(String(value || '')) ? String(value) : '';
   const performers = String(row.performers || '').split('|').map(x => x.trim()).filter(Boolean);
@@ -34,6 +42,7 @@ export function rowToEvent(row) {
     source: row.source_name, sourceKind: row.source_kind, sourceEventId: row.source_event_id,
     performers, active: Boolean(row.is_active), videoUrl: row.video_url || '', videoCaption: row.video_caption || ''
   };
+  event.ticketPrice = ticketPriceOf(row.ticket_price);
   event.pageUrl = eventPath(event);
   event.artists = eventArtists(event).map(name => ({ name, path: artistPath(name) }));
   return event;
@@ -102,6 +111,9 @@ export function eventsAreDuplicates(a, b) {
   return sameDayDuplicates(a, b);
 }
 function sameDayDuplicates(a, b) {
+  // Spektrix gives each performance its own ID; don't merge a matinee and evening show.
+  if (a.source === 'Bell Performing Arts Centre' && b.source === a.source &&
+      a.sourceEventId && b.sourceEventId && a.sourceEventId !== b.sourceEventId) return false;
   const urlA = canonicalEventUrl(a.ticketUrl || a.url), urlB = canonicalEventUrl(b.ticketUrl || b.url);
   if (urlA && urlB && urlA === urlB && locationsCompatible(a, b)) return true;
   return locationsCompatible(a, b) && titlesCompatible(a, b);
@@ -247,6 +259,9 @@ export function eventPage(event, { origin = '', media = [], similar = [], mediaF
     location: { '@type': 'Place', name: event.venue || event.city, address: { '@type': 'PostalAddress', streetAddress: event.venueAddress || undefined, addressLocality: event.city || undefined, addressRegion: event.region === 'Vancouver' ? 'BC' : 'WA' } },
     ...(event.imageUrl ? { image: [event.imageUrl] } : {}), ...(performer ? { performer } : {})
   }).replace(/</g, '\\u003c');
+  const price=event.ticketPrice;
+  const money=amount=>new Intl.NumberFormat('en-CA',{style:'currency',currency:'CAD'}).format(amount);
+  const priceText=!isPast(event)&&price ? 'CAD '+money(price.min)+(price.min===price.max?'':'–'+money(price.max)) : '';
   const mapQuery = encodeURIComponent([event.venueAddress, event.venue, event.city].filter(Boolean).join(', '));
   const shareText = encodeURIComponent(`${event.title} — ${fmt(event.startsAt, { month: 'short', day: 'numeric' })}`);
   const encodedUrl = encodeURIComponent(url);
@@ -256,9 +271,9 @@ export function eventPage(event, { origin = '', media = [], similar = [], mediaF
   const related = similar.length ? `<section class="event-section"><h2>More events you may like</h2><div class="more-grid">${similar.map(x => `<a class="history-teaser more-card" href="${esc(eventPath(x))}"><div class="teaser-meta">${esc(fmt(x.startsAt, { month: 'short', day: 'numeric' }))} · ${esc(x.city || x.region)}</div><h3>${esc(x.title)}</h3></a>`).join('')}</div></section>` : '';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fff6df"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><link rel="canonical" href="${esc(url)}"><meta property="og:type" content="website"><meta property="og:site_name" content="Panjabi Aa Gaye Oye"><meta property="og:title" content="${esc(event.title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(url)}">${image}<meta name="twitter:card" content="${event.imageUrl ? 'summary_large_image' : 'summary'}"><link rel="stylesheet" href="/styles.css"><script type="application/ld+json">${ld}</script></head><body>
 <header class="site-header"><a class="brand-wrap" href="/"><div class="logo-mark">ਪੰ</div><div class="brand">PANJABI <span>AA GAYE OYE</span></div></a><a class="kids-adventure-link" href="/kids/index.html#journeys" aria-label="Panjabi Kids — Start an adventure!"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M12 5C9 3 5 3 2 4v15c3-1 7-1 10 1 3-2 7-2 10-1V4c-3-1-7-1-10 1Z"/></svg><span><strong>Panjabi Kids</strong><small>Start an adventure!</small></span></a><nav class="nav" aria-label="Main navigation"><a href="/#events">Events</a><a href="/weekend">Weekend</a><a href="/history">History</a><a href="/news">Music News</a></nav></header>
-<main class="shell"><article class="event-detail"><a class="back-link" href="${isPast(event) ? '/' : '/'}">← All events</a><header class="event-hero"><div class="event-copy"><div class="eyebrow small">${isPast(event) ? 'Event memory' : esc(event.category)} · ${esc(event.region)}</div><h1>${esc(event.title)}</h1><p class="event-date">${esc(fmt(event.startsAt, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }))}</p><p class="article-dek">${esc(description)}</p></div>${event.imageUrl ? `<img class="event-cover" src="${esc(event.imageUrl)}" alt="" referrerpolicy="no-referrer">` : ''}</header>
+<main class="shell"><article class="event-detail"><a class="back-link" href="${isPast(event) ? '/' : '/'}">← All events</a><header class="event-hero"><div class="event-copy"><div class="eyebrow small">${isPast(event) ? 'Event memory' : esc(event.category)} · ${esc(event.region)}</div><h1>${esc(event.title)}</h1><p class="event-date">${esc(fmt(event.startsAt, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: event.source === 'Bell Performing Arts Centre' ? 'America/Vancouver' : 'America/Los_Angeles', timeZoneName: 'short' }))}</p><p class="article-dek">${esc(description)}</p></div>${event.imageUrl ? `<img class="event-cover" src="${esc(event.imageUrl)}" alt="" referrerpolicy="no-referrer">` : ''}</header>
 <div class="event-facts"><section><div class="eyebrow small">Artist</div><h2>${event.artists?.length ? event.artists.map(a => `<a href="${esc(a.path)}">${esc(a.name)}</a>`).join(', ') : esc(event.performers.join(', ') || event.title)}</h2><p>${event.performers.length ? 'Featured performer information supplied by the event source.' : 'The event title is shown because a separate performer was not supplied.'}</p></section><section><div class="eyebrow small">Venue</div><h2>${esc(event.venue || event.city || event.region)}</h2><p>${esc([event.venueAddress, event.city, event.region].filter(Boolean).join(', '))}</p>${mapQuery ? `<a class="card-link" href="https://www.google.com/maps/search/?api=1&query=${mapQuery}" target="_blank" rel="noopener noreferrer">Directions and venue information ↗</a>` : ''}</section></div>
-<div class="event-actions">${!isPast(event) ? `<a class="button" href="${esc(event.ticketUrl)}" target="_blank" rel="noopener noreferrer sponsored">Tickets / official details ↗</a>` : `<a class="button" href="${esc(event.ticketUrl)}" target="_blank" rel="noopener noreferrer">Original event page ↗</a>`}<button id="nativeShare" class="button ghost" type="button">Share</button></div>
+<div class="event-actions">${priceText ? `<p class="muted-copy">Published standard ticket price: ${esc(priceText)}. Confirm final price and availability with the venue.</p>` : ''}${!isPast(event) ? `<a class="button" href="${esc(event.ticketUrl)}" target="_blank" rel="noopener noreferrer sponsored">Tickets / official details ↗</a>` : `<a class="button" href="${esc(event.ticketUrl)}" target="_blank" rel="noopener noreferrer">Original event page ↗</a>`}<button id="nativeShare" class="button ghost" type="button">Share</button></div>
 <section id="share" class="share-panel"><strong>Share this event</strong><div class="share-links"><a href="https://wa.me/?text=${shareText}%20${encodedUrl}" target="_blank" rel="noopener noreferrer">WhatsApp</a><a href="https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}" target="_blank" rel="noopener noreferrer">Facebook</a><a href="mailto:?subject=${shareText}&body=${encodedUrl}">Email</a><button id="copyLink" type="button">Copy link</button></div><span id="copyStatus" aria-live="polite"></span></section>
 ${storyBlock}${videos}${storyForm && !story ? `<section class="event-section add-memory"><h2>Write about this event</h2><p>Add a description, review or memory from your phone. It appears here without a new deployment.</p><a class="button ghost" href="${esc(storyForm)}">Write an event story</a></section>` : ''}${mediaForm ? `<section class="event-section add-memory"><h2>Were you there?</h2><p>Add your own concert video. You must own the recording or have permission to share it.</p><a class="button ghost" href="${esc(mediaForm)}">Add a community video</a></section>` : ''}${commentsBlock}${related}
 <p class="source-line">Event information: ${esc(event.source)}. Always confirm time and ticket availability with the organizer.</p></article></main><footer class="shell"><a class="brand-wrap" href="/"><div class="logo-mark">ਪੰ</div><div class="brand">PANJABI <span>AA GAYE OYE</span></div></a><p>Seattle · Surrey · Vancouver · the wider Pacific Northwest</p></footer>

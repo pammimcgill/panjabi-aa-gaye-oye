@@ -22,7 +22,7 @@ async function eventsPayload(request,env){
   const bounds=url.searchParams.get('when')==='weekend'?pacificWeekendBounds():null;
   if(bounds){where.push('datetime(starts_at)>=datetime(?)','datetime(starts_at)<datetime(?)');bind.push(bounds.start,bounds.end);}
   const order=past?'DESC':'ASC';
-  const result=await env.DB.prepare(`SELECT id,title,description,category,region,city,venue,venue_address,performers,starts_at,ends_at,url,image_url,video_url,video_caption,source_name,source_kind,source_event_id,is_active
+  const result=await env.DB.prepare(`SELECT *
     FROM hub_events WHERE ${where.join(' AND ')} ORDER BY datetime(starts_at) ${order} LIMIT ?`).bind(...bind,Math.min(limit*4,1000)).all();
   let events=dedupeEvents((result.results||[]).map(rowToEvent));
   if(past)events.reverse();

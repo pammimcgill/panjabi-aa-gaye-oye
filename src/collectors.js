@@ -1,3 +1,4 @@
+import { bellEvent, bellPerformance, bellPriceRange } from './bell.js';
 import {
   EVENT_SOURCES, NEWS_SOURCES, HISTORY_SOURCES, SEATGEEK_SEARCHES, TICKETMASTER_AREAS, TICKETMASTER_KEYWORDS,
   EVENTBRITE_SEARCH_URLS, EVENT_TERMS, NEWS_TERMS, NEWS_MAX_AGE_DAYS, REFRESH_GROUPS, groupForTime, refreshCycle,
@@ -126,7 +127,8 @@ export function evaluateEvent(raw, source) {
     venueAddress:cleanText(raw.venueAddress)||'', performers:performers.join('|'),
     startsAt, endsAt:safeDate(raw.endsAt)||null, url, imageUrl:raw.imageUrl||null,
     videoUrl:/^https:\/\//i.test(raw.videoUrl||'')?String(raw.videoUrl).trim():'', videoCaption:cleanText(raw.videoCaption||''),
-    sourceName:source.name, sourceKind:source.type||'web', sourceEventId
+    sourceName:source.name, sourceKind:source.type||'web', sourceEventId,
+    ticketPrice:source.key==='bell' ? raw.ticketPrice||null : null
   }};
 }
 
@@ -166,12 +168,21 @@ const UPSERT_SQL=`INSERT INTO hub_events
     starts_at=excluded.starts_at,ends_at=excluded.ends_at,url=excluded.url,image_url=excluded.image_url,
     video_url=excluded.video_url,video_caption=excluded.video_caption,source_kind=excluded.source_kind,last_seen_at=CURRENT_TIMESTAMP,is_active=1`;
 
+// Only Bell writes the new column. Other collectors keep working before the migration.
+const UPSERT_BELL_SQL=UPSERT_SQL.replace('source_event_id,last_seen_at','source_event_id,ticket_price,last_seen_at')
+  .replace('?,CURRENT_TIMESTAMP,1','?,?,CURRENT_TIMESTAMP,1')
+  .replace('source_kind=excluded.source_kind,','source_kind=excluded.source_kind,ticket_price=excluded.ticket_price,');
+
 // The table is unique on (source_name, source_event_id). Conflicts on that key used to abort the
 // whole batch (and every event in it). Now they update the existing row, and if a batch still
 // fails each row is retried alone so one bad row cannot hide the rest.
 export async function upsertEvents(db, events) {
   if (!events.length) return {stored:0,failed:0};
-  const statements=events.map(e=>db.prepare(UPSERT_SQL).bind(e.id,e.title,e.description,e.category,e.region,e.city,e.venue,e.venueAddress,e.performers,e.startsAt,e.endsAt,e.url,e.imageUrl,e.videoUrl,e.videoCaption,e.sourceName,e.sourceKind,e.sourceEventId));
+  const statements=events.map(e=>{
+    const args=[e.id,e.title,e.description,e.category,e.region,e.city,e.venue,e.venueAddress,e.performers,e.startsAt,e.endsAt,e.url,e.imageUrl,e.videoUrl,e.videoCaption,e.sourceName,e.sourceKind,e.sourceEventId];
+    if(e.sourceName==='Bell Performing Arts Centre') return db.prepare(UPSERT_BELL_SQL).bind(...args,e.ticketPrice ? JSON.stringify(e.ticketPrice) : null);
+    return db.prepare(UPSERT_SQL).bind(...args);
+  });
   let stored=0, failed=0;
   for (let i=0;i<statements.length;i+=50) {
     const chunk=statements.slice(i,i+50);
@@ -229,6 +240,43 @@ async function collectWebSource(db, source, run) {
     if (unreadable) diag.note=`${unreadable} event page(s) could not be read`;
     return await finishSource(db,source,screenAll(items,diag),diag);
   } catch(error) { return failSource(db,source,error); }
+}
+
+// Use Spektrix's public listing, instance and price-list endpoints. No seat inventory is inferred.
+export async function collectBellSource(db,source,run,now=Date.now()){
+  const diag=newDiag(), items=[];
+  try {
+    const listings=await getJson(source.url,run);
+    if(!Array.isArray(listings)) throw new Error('Unexpected Bell event feed');
+    const day=new Date(now-86400000).toISOString().slice(0,10);
+    const upcoming=listings.filter(r=>r.lastInstanceDateTimeUtc?.slice(0,10)>=day)
+      .map(raw=>({raw,event:bellEvent(raw,source)})).filter(r=>r.event)
+      .sort((a,b)=>String(a.raw.firstInstanceDateTimeUtc).localeCompare(String(b.raw.firstInstanceDateTimeUtc)));
+    const api=source.url.slice(0,-'/events'.length);
+    let priceReads=0, unreadable=0, priceErrors=0;
+    for(const {raw,event} of upcoming.slice(0,DETAIL_LINKS_PER_SOURCE)){
+      if(run && run.fetches>=run.limit) break;
+      let instances;
+      diag.linksFollowed++;
+      try { instances=await getJson(source.url+'/'+raw.id+'/instances?start_from='+day,run);
+        if(!Array.isArray(instances)) throw new Error('Unexpected Bell instances'); }
+      catch { unreadable++; continue; }
+      for(const instance of instances.slice(0,25)){
+        const performance=bellPerformance(event,instance);
+        if(!performance || new Date(performance.startsAt).getTime()<now) continue;
+        if(instance.isOnSale && priceReads<DETAIL_LINKS_PER_SOURCE
+          && (!run || run.fetches<run.limit)){
+          priceReads++;
+          try { performance.ticketPrice=bellPriceRange(await getJson(api+'/instances/'+instance.id+'/price-list',run)); }
+          catch { priceErrors++; }
+        }
+        items.push({raw:performance,source});
+      }
+    }
+    if(unreadable && unreadable===diag.linksFollowed) throw new Error('Bell performance data unavailable');
+    diag.note=[unreadable && unreadable+' performance request(s) failed',priceErrors && priceErrors+' ticket price request(s) failed'].filter(Boolean).join('; ')||null;
+    return await finishSource(db,source,screenAll(items,diag),diag);
+  } catch(error){ return failSource(db,source,error); }
 }
 
 // ---------------------------------------------------------------------------
@@ -544,7 +592,7 @@ export async function collectGroup(env, group, now=Date.now()){
   if(group==='tickets-spotify-a') results.push(await collectTicketmaster(env,run,'spotifyA',spotifyKeywords(0,now)));
   if(group==='tickets-spotify-b') results.push(await collectTicketmaster(env,run,'spotifyB',spotifyKeywords(1,now)));
   if(group==='marketplaces'){ results.push(await collectEventbrite(env,run)); results.push(await collectSeatGeek(env,run)); }
-  for(const source of EVENT_SOURCES.filter(s=>s.group===group)) results.push(await collectWebSource(env.DB,source,run));
+  for(const source of EVENT_SOURCES.filter(s=>s.group===group)) results.push(await (source.key==='bell'?collectBellSource(env.DB,source,run,now):collectWebSource(env.DB,source,run)));
   if(group==='editorial'){
     for(const source of NEWS_SOURCES) results.push(await collectNewsSource(env.DB,source,run));
     for(const source of HISTORY_SOURCES) results.push(await collectHistorySource(env.DB,source,run));

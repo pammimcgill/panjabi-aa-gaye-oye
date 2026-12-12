@@ -156,7 +156,7 @@ export const EVENT_SOURCES = [
   { key:'tacoma-comedy-club', name:'Tacoma Comedy Club', type:'venue', region:'Seattle', city:'Tacoma', url:'https://www.tacomacomedyclub.com/events', group:'venues-tacoma' },
   { key:'super-funny-comedy-club', name:"Nate Jackson's Super Funny Comedy Club", type:'venue', region:'Seattle', city:'Tacoma', url:'https://superfunnycomedyclub.com/events/', group:'venues-tacoma' },
   { key:'ticketleader', name:'TicketLeader Vancouver', type:'venue', region:'Vancouver', city:'Vancouver', url:'https://www.ticketleader.ca/events/', group:'venues-vancouver' },
-  { key:'bell', name:'Bell Performing Arts Centre', type:'venue', region:'Vancouver', city:'Surrey', url:'https://tickets.bellperformingartscentre.com/TheatreManager/1/online', group:'venues-vancouver' },
+  { key:'bell', name:'Bell Performing Arts Centre', type:'venue', region:'Vancouver', city:'Surrey', url:'https://system.spektrix.com/schooldistrict36performingartscentre/api/v3/events', group:'venues-vancouver' },
   { key:'vct', name:'Vancouver Civic Theatres', type:'venue', region:'Vancouver', city:'Vancouver', url:'https://vancouvercivictheatres.com/events/', group:'venues-vancouver' },
   { key:'gsswa', name:'Gurdwara Singh Sabha of Washington', type:'religious', region:'Seattle', city:'Renton', url:'https://www.gsswa.org/', group:'religious' },
   { key:'gnsg', name:'Guru Nanak Sikh Gurdwara', type:'religious', region:'Vancouver', city:'Surrey', url:'https://gnsg.org/', group:'religious' },
