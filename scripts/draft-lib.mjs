@@ -3,7 +3,7 @@ import { sectionOf, extractSources, FORM_LABELS } from '../src/articles.js';
 
 export const DEFAULT_MODEL = 'claude-sonnet-5';
 export const AI_OPTION = 'Drafted with AI, reviewed and edited by a person';
-const MIN_ARTICLE_WORDS = 450;
+const MIN_ARTICLE_WORDS = 1200;
 const MIN_SOURCES = 3;
 
 // ---------------------------------------------------------------- choosing a topic
@@ -50,7 +50,7 @@ Working rules:
 - In "Sources", list only pages you actually opened through search, as markdown links with a short readable label.
 - Never invent quotations. Quote at most one short phrase per source, and attribute it.
 - Where sources disagree, give the range and say the sources differ.
-- Write in your own words, 550 to 900 words, plain and precise.`;
+- Write in your own words, 1,200 to 1,600 words of article text (a 6–8 minute read at 200 words per minute), excluding the summaries, sources and verification notes. Develop the narrative with verifiable context, people, and consequences; do not pad or invent details.`;
   const user = `Today is ${today.toISOString().slice(0, 10)}.
 
 Topic: ${topic.title}
