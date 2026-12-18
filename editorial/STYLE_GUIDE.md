@@ -29,7 +29,8 @@ that journey:
 - Do not copy a source's wording. Write in your own words; quote only a short, attributed phrase.
 
 ## Writing
-- 550 to 900 words. Short paragraphs. A plain opening that says what happened and where.
+- 1,200 to 1,600 words of article text (6–8 minutes at 200 words per minute); at least 1,200 words, excluding summaries, sources and verification notes. Build depth through sourced context, individual stories, and consequences rather than repetition. Short paragraphs. A plain opening that says what happened and where.
+- When relevant archival images are available with verified reuse rights, include them with dates, descriptive captions, creator/archive credits, and links to the original catalog or license. Never present generated illustrations as historical photographs.
 - Use "Panjab" for the historical region and "Punjabi" for the people and language, matching the site.
 - Dates in the form "September 4, 1907". Years as numerals.
 - A local thread (Seattle, Bellingham, Vancouver, Surrey) only where a source supports it.
