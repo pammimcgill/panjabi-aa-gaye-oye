@@ -1,5 +1,5 @@
 import { formatEventDate, localEventDay } from '../public/event-time.js';
-import { correctedEventbriteRow, eventbriteCorrection, legacyDateOnly } from './eventbrite-dates.js';
+import { correctedEventbriteRow, eventbriteCorrection, legacyDateOnly, eventbriteTicketId } from './eventbrite-dates.js';
 import { esc, slugify, renderMarkdown } from './articles.js';
 import { eventArtists, artistPath } from './artists.js';
 
@@ -115,6 +115,14 @@ export function eventsAreDuplicates(a, b) {
   return sameDayDuplicates(a, b);
 }
 function sameDayDuplicates(a, b) {
+  // Eventbrite parties can share generic names on the same night but be held
+  // at different venues. Two distinct ticket IDs with two explicit venues
+  // are not duplicate performances (e.g. Sam's Tavern vs El Corazón NYE).
+  if(a.source==='Eventbrite'&&b.source==='Eventbrite'){
+    const idA=eventbriteTicketId(a.ticketUrl),idB=eventbriteTicketId(b.ticketUrl);
+    const venueA=fingerprint(a.venue),venueB=fingerprint(b.venue);
+    if(idA&&idB&&idA!==idB&&venueA&&venueB&&venueA!==venueB)return false;
+  }
   // Spektrix gives each performance its own ID; don't merge a matinee and evening show.
   if (a.source === 'Bell Performing Arts Centre' && b.source === a.source &&
       a.sourceEventId && b.sourceEventId && a.sourceEventId !== b.sourceEventId) return false;
