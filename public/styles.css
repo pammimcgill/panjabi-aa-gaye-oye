@@ -53,6 +53,7 @@ footer{padding-top:30px;padding-bottom:50px;color:#706777;border-top:1px solid r
 .article-body a,.article-sources a{color:var(--purple);font-weight:800}
 .article-body blockquote{margin:1.4em 0;padding:4px 0 4px 22px;border-left:5px solid var(--gold);color:#62586a;font-style:italic}
 .article-body img{max-width:100%;border-radius:16px}
+.article-body .article-video{margin:1.5em 0}.article-video figcaption{line-height:1.5}
 .article-body hr{border:0;border-top:1px solid var(--line);margin:2em 0}
 .article-sources{margin:40px 0 28px;padding:24px 28px;background:rgba(255,255,255,.82);border:1px solid var(--line);border-radius:22px}
 .article-sources h2,.article-more h2{font-family:Georgia,"Times New Roman",serif;font-size:28px;margin:0 0 12px}
