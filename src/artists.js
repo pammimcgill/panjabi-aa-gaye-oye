@@ -1,3 +1,4 @@
+import { formatEventDate } from '../public/event-time.js';
 import { esc, slugify } from './articles.js';
 import { eventCard } from './list-pages.js';
 import { knownArtistsInTitle, isSpotifyArtist } from './spotify-artists.js';
@@ -50,7 +51,7 @@ export function artistPage({ name, slug, upcoming, past }, { origin = '' } = {})
     mainEntity: { '@type': 'ItemList', itemListElement: upcoming.slice(0, 20).map((e, i) => ({ '@type': 'ListItem', position: i + 1, url: `${origin}${e.pageUrl}`, name: e.title })) }
   }).replace(/</g, '\\u003c');
   const spotify = isSpotifyArtist(name) ? `<a class="button ghost" href="https://open.spotify.com/search/${encodeURIComponent(name)}" target="_blank" rel="noopener noreferrer">Listen on Spotify ↗</a>` : '';
-  const when = e => new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/Los_Angeles' }).format(new Date(e.startsAt));
+  const when = e => formatEventDate(e,{month:'short',day:'numeric',year:'numeric'});
   const upcomingBlock = upcoming.length
     ? `<section class="section"><div class="section-head"><div><div class="eyebrow small">Coming up</div><h2>Upcoming events</h2></div><div class="count">${upcoming.length} ${upcoming.length === 1 ? 'event' : 'events'}</div></div><div class="cards">${upcoming.map(eventCard).join('')}</div></section>`
     : `<section class="section"><div class="empty">No upcoming events right now. Check back soon, or browse <a href="/#events">all events</a>.</div></section>`;
