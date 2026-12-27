@@ -77,7 +77,7 @@ test('the prompt carries the topic, the style guide and the exact output heading
 });
 
 // ---------------------------------------------------------------- draft handling
-const goodArticle = `Opening paragraph. ${'word '.repeat(480)}\n\n## A subheading\n\nHe said "this sentence is a long invented quotation that nobody can confirm anywhere" and left.`;
+const goodArticle = `Opening paragraph. ${'word '.repeat(1200)}\n\n## A subheading\n\nHe said "this sentence is a long invented quotation that nobody can confirm anywhere" and left.`;
 const draftText = `### Summary\n\nA short summary.\n\n### Article\n\n${goodArticle}\n\n### Sources\n\n- [Real page](https://example.org/real/)\n- [Second page](https://www.example.edu/second?utm_source=x)\n- [Third page](https://example.gov/third)\n- [Made up](https://made-up.example/fake)\n\n### Topics\n\nPacific Northwest, Migration\n\n### Verification notes\n\n- Figures differ by source.`;
 const searchBlocks = [
   { type: 'server_tool_use', name: 'web_search' },

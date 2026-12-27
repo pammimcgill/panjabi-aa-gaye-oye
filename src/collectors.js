@@ -1,3 +1,4 @@
+import { normalizeEventbriteDates, repairEventbriteDates, eventbriteTicketId } from './eventbrite-dates.js';
 import { bellEvent, bellPerformance, bellPriceRange } from './bell.js';
 import {
   EVENT_SOURCES, NEWS_SOURCES, HISTORY_SOURCES, SEATGEEK_SEARCHES, TICKETMASTER_AREAS, TICKETMASTER_KEYWORDS,
@@ -103,6 +104,7 @@ export function splitFeaturing(description=''){
 }
 
 export function evaluateEvent(raw, source) {
+  if(source.key==='eventbrite'){raw=normalizeEventbriteDates(raw);if(!raw)return {event:null,reason:'eventbrite_time_unverified'};}
   const startsAt=safeDate(raw.startsAt);
   if (!startsAt) return {event:null,reason:'invalid_or_missing_date'};
   if (new Date(startsAt).getTime() < Date.now()-86400000 && !source.allowPast) return {event:null,reason:'past_event'};
@@ -357,8 +359,11 @@ export async function collectEventbrite(env, run=newRun(env)){
       const source={...baseSource,region:search.region};
       const page=await getText(search.url,run);
       // Some search pages list their events in structured data; use those directly.
-      items.push(...extractJsonLdEvents(page.text,page.url).map(raw=>({raw,source})));
-      const found=eventbriteLinks(page.text,page.url,search.region);
+      const listed=extractJsonLdEvents(page.text,page.url);
+      items.push(...listed.map(raw=>({raw,source})));
+      // Date-only search metadata is a discovery lead, not a timed event.
+      const detailLinks=listed.filter(raw=>eventbriteTicketId(raw.url)).map(raw=>({url:raw.url,region:search.region}));
+      const found=[...new Map([...eventbriteLinks(page.text,page.url,search.region),...detailLinks].map(link=>[link.url,link])).values()];
       diag.linksFound+=found.length;
       for(let i=0;i<Math.min(2,found.length);i++) pages.push(found[(rotation+i)%found.length]);
     }
@@ -591,7 +596,7 @@ export async function collectGroup(env, group, now=Date.now()){
   if(group==='tickets-comedy-b') results.push(await collectTicketmaster(env,run,'comedyB'));
   if(group==='tickets-spotify-a') results.push(await collectTicketmaster(env,run,'spotifyA',spotifyKeywords(0,now)));
   if(group==='tickets-spotify-b') results.push(await collectTicketmaster(env,run,'spotifyB',spotifyKeywords(1,now)));
-  if(group==='marketplaces'){ results.push(await collectEventbrite(env,run)); results.push(await collectSeatGeek(env,run)); }
+  if(group==='marketplaces'){ if(now < Date.parse('2027-01-08T00:00:00Z'))await repairEventbriteDates(env.DB); results.push(await collectEventbrite(env,run)); results.push(await collectSeatGeek(env,run)); }
   for(const source of EVENT_SOURCES.filter(s=>s.group===group)) results.push(await (source.key==='bell'?collectBellSource(env.DB,source,run,now):collectWebSource(env.DB,source,run)));
   if(group==='editorial'){
     for(const source of NEWS_SOURCES) results.push(await collectNewsSource(env.DB,source,run));
@@ -603,6 +608,7 @@ export async function collectGroup(env, group, now=Date.now()){
 }
 
 export async function collectScheduled(env, scheduledTime=Date.now()){
+  if(scheduledTime < Date.parse('2027-01-08T00:00:00Z'))await repairEventbriteDates(env.DB);
   return collectGroup(env,groupForTime(scheduledTime),scheduledTime);
 }
 

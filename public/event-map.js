@@ -1,3 +1,4 @@
+import { formatEventDate } from './event-time.js';
 const LEAFLET_CSS = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
 const LEAFLET_JS = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
 
@@ -134,7 +135,7 @@ function loadLeaflet() {
 function popupHtml(group) {
   const visible = group.events.slice(0, 8);
   const more = group.events.length - visible.length;
-  return `<div class="event-map-popup"><strong>${esc(group.label)}</strong>${group.approximate ? '<small>Approximate regional location</small>' : ''}<ul>${visible.map((event) => `<li><a href="${eventPath(event.pageUrl)}">${esc(event.title || 'Event')}</a><span>${esc(formatDate(event.startsAt))}</span></li>`).join('')}</ul>${more > 0 ? `<small>+ ${more} more event${more === 1 ? '' : 's'} in this area</small>` : ''}</div>`;
+  return `<div class="event-map-popup"><strong>${esc(group.label)}</strong>${group.approximate ? '<small>Approximate regional location</small>' : ''}<ul>${visible.map((event) => `<li><a href="${eventPath(event.pageUrl)}">${esc(event.title || 'Event')}</a><span>${esc(formatEventDate(event,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></li>`).join('')}</ul>${more > 0 ? `<small>+ ${more} more event${more === 1 ? '' : 's'} in this area</small>` : ''}</div>`;
 }
 
 export function createEventMapController({ container, status, toggle } = {}) {

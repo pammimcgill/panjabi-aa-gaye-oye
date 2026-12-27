@@ -1,3 +1,4 @@
+import { formatEventDate } from './event-time.js';
 import { createEventMapController } from './event-map.js';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -5,7 +6,7 @@ const fmtDate=value=>{try{return new Intl.DateTimeFormat('en-US',{month:'short',
 
 async function getJson(url){const r=await fetch(url);if(!r.ok)throw new Error(`The server returned ${r.status}`);return r.json()}
 
-const eventCard=e=>`<article class="card${e.imageUrl?' has-image':''}">${e.imageUrl?`<img class="card-img" src="${esc(e.imageUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<div class="${e.imageUrl?'card-body':''}"><div class="card-top"><span class="badge ${esc(e.category)}">${esc(e.category)}</span><span class="datebox">${esc(fmtDate(e.startsAt))}</span></div><h3>${esc(e.title)}</h3><div class="meta"><strong>${esc(e.city||e.region)}</strong><br>${esc(e.venue)}${e.performers?.length?`<br>Featuring ${e.performers.map(n=>{const a=(e.artists||[]).find(x=>x.name===n);return a?`<a href="${esc(a.path)}">${esc(n)}</a>`:esc(n)}).join(', ')}`:''}${e.description?`<br>${esc(e.description)}`:''}</div><div class="spacer"></div><div class="source-line">Source: ${esc(e.source)}</div><div class="card-actions"><a class="card-link" href="${esc(e.pageUrl)}">View event →</a><button class="quick-share" type="button" data-share-url="${esc(e.pageUrl)}" data-share-title="${esc(e.title)}">Share</button></div></div></article>`;
+const eventCard=e=>`<article class="card${e.imageUrl?' has-image':''}">${e.imageUrl?`<img class="card-img" src="${esc(e.imageUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<div class="${e.imageUrl?'card-body':''}"><div class="card-top"><span class="badge ${esc(e.category)}">${esc(e.category)}</span><span class="datebox">${esc(formatEventDate(e,{month:'short',day:'numeric',year:'numeric'}))}</span></div><h3>${esc(e.title)}</h3><div class="meta"><strong>${esc(e.city||e.region)}</strong><br>${esc(e.venue)}${e.performers?.length?`<br>Featuring ${e.performers.map(n=>{const a=(e.artists||[]).find(x=>x.name===n);return a?`<a href="${esc(a.path)}">${esc(n)}</a>`:esc(n)}).join(', ')}`:''}${e.description?`<br>${esc(e.description)}`:''}</div><div class="spacer"></div><div class="source-line">Source: ${esc(e.source)}</div><div class="card-actions"><a class="card-link" href="${esc(e.pageUrl)}">View event →</a><button class="quick-share" type="button" data-share-url="${esc(e.pageUrl)}" data-share-title="${esc(e.title)}">Share</button></div></div></article>`;
 
 function wireEventGrid(grid){
   grid.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);

@@ -1,3 +1,5 @@
+import { formatEventDate, localEventDay } from '../public/event-time.js';
+import { correctedEventbriteRow, eventbriteCorrection, legacyDateOnly } from './eventbrite-dates.js';
 import { esc, slugify, renderMarkdown } from './articles.js';
 import { eventArtists, artistPath } from './artists.js';
 
@@ -29,6 +31,8 @@ function ticketPriceOf(raw) {
 }
 
 export function rowToEvent(row) {
+  row=correctedEventbriteRow(row);
+  const dateOnly=legacyDateOnly(row);
   const safeHttp = value => /^https?:\/\//i.test(String(value || '')) ? String(value) : '';
   const performers = String(row.performers || '').split('|').map(x => x.trim()).filter(Boolean);
   if (!performers.length) {
@@ -38,7 +42,7 @@ export function rowToEvent(row) {
   const event = {
     id: row.id, title: row.title, description: row.description || '', category: row.category,
     region: row.region, city: row.city || '', venue: row.venue || '', venueAddress: row.venue_address || '',
-    startsAt: row.starts_at, endsAt: row.ends_at || null, ticketUrl: safeHttp(row.url), imageUrl: /^https:\/\//i.test(row.image_url || '') ? row.image_url : null,
+    startsAt: dateOnly?row.starts_at.slice(0,10):row.starts_at, endsAt: dateOnly?null:row.ends_at || null, ...(dateOnly?{dateOnly:true}:{}), ticketUrl: safeHttp(row.url), imageUrl: /^https:\/\//i.test(row.image_url || '') ? row.image_url : null,
     source: row.source_name, sourceKind: row.source_kind, sourceEventId: row.source_event_id,
     performers, active: Boolean(row.is_active), videoUrl: row.video_url || '', videoCaption: row.video_caption || ''
   };
@@ -107,7 +111,7 @@ function titlesCompatible(a, b) {
 }
 
 export function eventsAreDuplicates(a, b) {
-  if (localDate(a.startsAt) !== localDate(b.startsAt)) return false;
+  if (localEventDay(a) !== localEventDay(b)) return false;
   return sameDayDuplicates(a, b);
 }
 function sameDayDuplicates(a, b) {
@@ -118,12 +122,6 @@ function sameDayDuplicates(a, b) {
   if (urlA && urlB && urlA === urlB && locationsCompatible(a, b)) return true;
   return locationsCompatible(a, b) && titlesCompatible(a, b);
 }
-const localDateFormatter = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' });
-const localDate = value => {
-  try { return localDateFormatter.format(new Date(value)); }
-  catch { return String(value || '').slice(0, 10); }
-};
-
 const pacificParts = date => Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', year: 'numeric', month: 'numeric', day: 'numeric', weekday: 'short', hour: 'numeric', hourCycle: 'h23' }).formatToParts(date).filter(x => x.type !== 'literal').map(x => [x.type, x.value]));
 const weekdayNumber = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
 function pacificMidnight(year, month, day) {
@@ -154,12 +152,12 @@ function richness(event) {
 export function dedupeEvents(events = []) {
   const days = new Map();
   for (const event of events) {
-    const day = localDate(event.startsAt);
+    const day = localEventDay(event);
     if (!days.has(day)) days.set(day, []);
     const chosen = days.get(day);
     const index = chosen.findIndex(current => sameDayDuplicates(current, event));
     if (index < 0) chosen.push(event);
-    else if (richness(event) > richness(chosen[index])) chosen[index] = event;
+    else if ((chosen[index].dateOnly&&!event.dateOnly)||(Boolean(event.dateOnly)===Boolean(chosen[index].dateOnly)&&richness(event)>richness(chosen[index]))) chosen[index] = event;
   }
   return [...days.values()].flat().sort((a, b) => new Date(a.startsAt) - new Date(b.startsAt));
 }
@@ -234,7 +232,9 @@ export function safeComments(comments = []) {
 }
 
 const fmt = (value, options) => { try { return new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', ...options }).format(new Date(value)); } catch { return ''; } };
-const isPast = event => new Date(event.endsAt || event.startsAt).getTime() < Date.now();
+const eventWhen = formatEventDate;
+const isPast = event => dateOnlyEnd(event) < Date.now();
+const dateOnlyEnd = event => new Date(event.endsAt || event.startsAt).getTime() + (event.dateOnly?32*3600000:0);
 
 function videoEmbed(item) {
   let parsed; try { parsed = new URL(item.videoUrl); } catch { return ''; }
@@ -259,19 +259,20 @@ export function eventPage(event, { origin = '', media = [], similar = [], mediaF
     location: { '@type': 'Place', name: event.venue || event.city, address: { '@type': 'PostalAddress', streetAddress: event.venueAddress || undefined, addressLocality: event.city || undefined, addressRegion: event.region === 'Vancouver' ? 'BC' : 'WA' } },
     ...(event.imageUrl ? { image: [event.imageUrl] } : {}), ...(performer ? { performer } : {})
   }).replace(/</g, '\\u003c');
+  const note=event.source==='Eventbrite'?eventbriteCorrection(event.ticketUrl)?.timeNote:'';
   const price=event.ticketPrice;
   const money=amount=>new Intl.NumberFormat('en-CA',{style:'currency',currency:'CAD'}).format(amount);
   const priceText=!isPast(event)&&price ? 'CAD '+money(price.min)+(price.min===price.max?'':'–'+money(price.max)) : '';
   const mapQuery = encodeURIComponent([event.venueAddress, event.venue, event.city].filter(Boolean).join(', '));
-  const shareText = encodeURIComponent(`${event.title} — ${fmt(event.startsAt, { month: 'short', day: 'numeric' })}`);
+  const shareText = encodeURIComponent(`${event.title} — ${eventWhen(event, { month: 'short', day: 'numeric' })}`);
   const encodedUrl = encodeURIComponent(url);
   const videos = media.length ? `<section class="event-section"><div class="eyebrow small">From the community</div><h2>Videos from this event</h2><p class="muted-copy">Recordings shared by community members who confirmed they own them or have permission to share.</p><div class="video-grid">${media.map(videoEmbed).join('')}</div></section>` : '';
   const storyBlock = story ? `<section class="event-section event-story">${story.coverImage ? `<img class="article-cover" src="${esc(story.coverImage)}" alt="" referrerpolicy="no-referrer">` : ''}<div class="eyebrow small">Community story</div><h2>${esc(story.title)}</h2>${story.summary ? `<p class="article-dek">${esc(story.summary)}</p>` : ''}<p class="story-byline">By ${esc(story.byline)} · ${esc(fmt(story.publishedAt, { month: 'long', day: 'numeric', year: 'numeric' }))}</p><div class="article-body">${renderMarkdown(story.story)}</div></section>` : '';
   const commentsBlock = story ? `<section class="event-section comments"><h2>People who were there</h2>${comments.length ? comments.map(c => `<article class="comment"><div class="comment-meta">${c.authorUrl ? `<a href="${esc(c.authorUrl)}" target="_blank" rel="noopener noreferrer">${esc(c.author)}</a>` : esc(c.author)} · ${esc(fmt(c.createdAt, { month: 'short', day: 'numeric', year: 'numeric' }))}</div><div class="comment-body">${renderMarkdown(c.body)}</div></article>`).join('') : '<p>No community memories have been added yet.</p>'}${story.issueUrl ? `<a class="button ghost" href="${esc(story.issueUrl)}#new_comment_field" target="_blank" rel="noopener noreferrer">Leave a comment on GitHub ↗</a>` : ''}<p class="source-line">A free GitHub account is required. Comments are public and can be moderated by the site editor.</p></section>` : '';
-  const related = similar.length ? `<section class="event-section"><h2>More events you may like</h2><div class="more-grid">${similar.map(x => `<a class="history-teaser more-card" href="${esc(eventPath(x))}"><div class="teaser-meta">${esc(fmt(x.startsAt, { month: 'short', day: 'numeric' }))} · ${esc(x.city || x.region)}</div><h3>${esc(x.title)}</h3></a>`).join('')}</div></section>` : '';
+  const related = similar.length ? `<section class="event-section"><h2>More events you may like</h2><div class="more-grid">${similar.map(x => `<a class="history-teaser more-card" href="${esc(eventPath(x))}"><div class="teaser-meta">${esc(eventWhen(x, { month: 'short', day: 'numeric' }))} · ${esc(x.city || x.region)}</div><h3>${esc(x.title)}</h3></a>`).join('')}</div></section>` : '';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fff6df"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><link rel="canonical" href="${esc(url)}"><meta property="og:type" content="website"><meta property="og:site_name" content="Panjabi Aa Gaye Oye"><meta property="og:title" content="${esc(event.title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(url)}">${image}<meta name="twitter:card" content="${event.imageUrl ? 'summary_large_image' : 'summary'}"><link rel="stylesheet" href="/styles.css"><script type="application/ld+json">${ld}</script></head><body>
 <header class="site-header"><a class="brand-wrap" href="/"><div class="logo-mark">ਪੰ</div><div class="brand">PANJABI <span>AA GAYE OYE</span></div></a><a class="kids-adventure-link" href="/kids/index.html#journeys" aria-label="Panjabi Kids — Start an adventure!"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M12 5C9 3 5 3 2 4v15c3-1 7-1 10 1 3-2 7-2 10-1V4c-3-1-7-1-10 1Z"/></svg><span><strong>Panjabi Kids</strong><small>Start an adventure!</small></span></a><nav class="nav" aria-label="Main navigation"><a href="/#events">Events</a><a href="/weekend">Weekend</a><a href="/history">History</a><a href="/news">Music News</a></nav></header>
-<main class="shell"><article class="event-detail"><a class="back-link" href="${isPast(event) ? '/' : '/'}">← All events</a><header class="event-hero"><div class="event-copy"><div class="eyebrow small">${isPast(event) ? 'Event memory' : esc(event.category)} · ${esc(event.region)}</div><h1>${esc(event.title)}</h1><p class="event-date">${esc(fmt(event.startsAt, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: event.source === 'Bell Performing Arts Centre' ? 'America/Vancouver' : 'America/Los_Angeles', timeZoneName: 'short' }))}</p><p class="article-dek">${esc(description)}</p></div>${event.imageUrl ? `<img class="event-cover" src="${esc(event.imageUrl)}" alt="" referrerpolicy="no-referrer">` : ''}</header>
+<main class="shell"><article class="event-detail"><a class="back-link" href="${isPast(event) ? '/' : '/'}">← All events</a><header class="event-hero"><div class="event-copy"><div class="eyebrow small">${isPast(event) ? 'Event memory' : esc(event.category)} · ${esc(event.region)}</div><h1>${esc(event.title)}</h1><p class="event-date">${esc(eventWhen(event, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }))}</p>${note ? `<p class="muted-copy">${esc(note)}</p>` : ''}<p class="article-dek">${esc(description)}</p></div>${event.imageUrl ? `<img class="event-cover" src="${esc(event.imageUrl)}" alt="" referrerpolicy="no-referrer">` : ''}</header>
 <div class="event-facts"><section><div class="eyebrow small">Artist</div><h2>${event.artists?.length ? event.artists.map(a => `<a href="${esc(a.path)}">${esc(a.name)}</a>`).join(', ') : esc(event.performers.join(', ') || event.title)}</h2><p>${event.performers.length ? 'Featured performer information supplied by the event source.' : 'The event title is shown because a separate performer was not supplied.'}</p></section><section><div class="eyebrow small">Venue</div><h2>${esc(event.venue || event.city || event.region)}</h2><p>${esc([event.venueAddress, event.city, event.region].filter(Boolean).join(', '))}</p>${mapQuery ? `<a class="card-link" href="https://www.google.com/maps/search/?api=1&query=${mapQuery}" target="_blank" rel="noopener noreferrer">Directions and venue information ↗</a>` : ''}</section></div>
 <div class="event-actions">${priceText ? `<p class="muted-copy">Published standard ticket price: ${esc(priceText)}. Confirm final price and availability with the venue.</p>` : ''}${!isPast(event) ? `<a class="button" href="${esc(event.ticketUrl)}" target="_blank" rel="noopener noreferrer sponsored">Tickets / official details ↗</a>` : `<a class="button" href="${esc(event.ticketUrl)}" target="_blank" rel="noopener noreferrer">Original event page ↗</a>`}<button id="nativeShare" class="button ghost" type="button">Share</button></div>
 <section id="share" class="share-panel"><strong>Share this event</strong><div class="share-links"><a href="https://wa.me/?text=${shareText}%20${encodedUrl}" target="_blank" rel="noopener noreferrer">WhatsApp</a><a href="https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}" target="_blank" rel="noopener noreferrer">Facebook</a><a href="mailto:?subject=${shareText}&body=${encodedUrl}">Email</a><button id="copyLink" type="button">Copy link</button></div><span id="copyStatus" aria-live="polite"></span></section>
