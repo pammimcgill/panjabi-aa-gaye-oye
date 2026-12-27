@@ -85,3 +85,10 @@ test('other legacy search rows state the calendar date without making up a time'
   assert.doesNotMatch(html,/4:00 PM/);
   assert.deepEqual(dedupeEvents([e,{...e,id:'evt-timed',dateOnly:false,startsAt:'2027-01-01T04:00:00.000Z'}]).map(e=>e.id),['evt-timed']);
 });
+
+test('distinct NYE parties in the same city at different venues survive deduplication',()=>{
+ const sam={...rowToEvent({...fixture(EVENTBRITE_DATE_CORRECTIONS.at(-1)),region:'Seattle',city:'Seattle',venue:"Sam's Tavern"}),title:"Seattle Bollywood New Year's Night"};
+ const el={...sam,id:'evt-m886am',title:"NEW YEAR'S EVE BOLLYWOOD PARTY | DJ Prashant | Seattle",venue:'El Corazón',startsAt:'2027-01-01T05:00:00.000Z',ticketUrl:'https://www.eventbrite.com/e/new-years-eve-bollywood-party-dj-prashant-seattle-tickets-2005084503726'};
+ assert.deepEqual(dedupeEvents([sam,el]).map(e=>e.id),[sam.id,el.id]);
+ assert.equal(dedupeEvents([sam,{...sam,id:'evt-other'}]).length,1);
+});
