@@ -26,6 +26,23 @@ function inline(text) {
   return out.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[Number(i)]}</code>`);
 }
 
+// Only an explicit standalone [Video: caption](https://...) block can create a player.
+function youtubeVideoBlock(block) {
+  const match = block.trim().match(/^\[Video: ([^\]\n]+)\]\((https:\/\/[^\s)]+)\)$/i);
+  if (!match) return '';
+  let url;
+  try { url = new URL(match[2]); } catch { return ''; }
+  if (url.username || url.password || url.port) return '';
+  let id = '';
+  const host = url.hostname.toLowerCase();
+  if (host === 'youtu.be') id = url.pathname.slice(1);
+  else if (['youtube.com', 'www.youtube.com', 'm.youtube.com'].includes(host) && url.pathname === '/watch') id = url.searchParams.get('v') || '';
+  else if (['youtube.com', 'www.youtube.com', 'www.youtube-nocookie.com'].includes(host) && url.pathname.startsWith('/embed/')) id = url.pathname.slice(7);
+  if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return '';
+  const caption = esc(match[1]);
+  return `<figure class="community-video article-video"><div class="video-frame"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="${caption}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><figcaption>${caption} · <a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener noreferrer nofollow">Watch on YouTube ↗</a></figcaption></figure>`;
+}
+
 export function renderMarkdown(markdown = '') {
   const blocks = String(markdown).replace(/\r\n?/g, '\n').replace(/<!--[\s\S]*?-->/g, '').trim().split(/\n{2,}/);
   const html = [];
@@ -33,7 +50,10 @@ export function renderMarkdown(markdown = '') {
     const lines = block.split('\n');
     const first = lines[0];
     let m;
-    if ((m = first.match(/^(#{1,6})\s+(.*)$/)) && lines.length === 1) {
+    const video = youtubeVideoBlock(block);
+    if (video) {
+      html.push(video);
+    } else if ((m = first.match(/^(#{1,6})\s+(.*)$/)) && lines.length === 1) {
       const level = Math.min(m[1].length + 1, 4);
       html.push(`<h${level}>${inline(m[2])}</h${level}>`);
     } else if (/^(-{3,}|\*{3,})$/.test(block.trim())) {
