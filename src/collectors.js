@@ -105,9 +105,11 @@ export function splitFeaturing(description=''){
 
 export function evaluateEvent(raw, source) {
   if(source.key==='eventbrite'){raw=normalizeEventbriteDates(raw);if(!raw)return {event:null,reason:'eventbrite_time_unverified'};}
-  const startsAt=safeDate(raw.startsAt);
+  const startsAt=raw.startsAt==null || raw.startsAt==='' ? '' : safeDate(raw.startsAt);
   if (!startsAt) return {event:null,reason:'invalid_or_missing_date'};
   if (new Date(startsAt).getTime() < Date.now()-86400000 && !source.allowPast) return {event:null,reason:'past_event'};
+  const end=raw.endsAt==null || raw.endsAt==='' ? null : safeDate(raw.endsAt);
+  const endsAt=end && Date.parse(end)>=Date.parse(startsAt) ? end : null;
   const screening=screenEventIdentity(raw,source);
   if (!screening.keep) return {event:null,reason:screening.reason};
   const url=raw.url || source.url;
@@ -127,7 +129,7 @@ export function evaluateEvent(raw, source) {
     region:source.region,
     city:cleanText(raw.city)||source.city||'', venue:cleanText(raw.venue)||source.name,
     venueAddress:cleanText(raw.venueAddress)||'', performers:performers.join('|'),
-    startsAt, endsAt:safeDate(raw.endsAt)||null, url, imageUrl:raw.imageUrl||null,
+    startsAt, endsAt, url, imageUrl:raw.imageUrl||null,
     videoUrl:/^https:\/\//i.test(raw.videoUrl||'')?String(raw.videoUrl).trim():'', videoCaption:cleanText(raw.videoCaption||''),
     sourceName:source.name, sourceKind:source.type||'web', sourceEventId,
     ticketPrice:source.key==='bell' ? raw.ticketPrice||null : null
@@ -410,7 +412,7 @@ export async function collectGithubEvents(env, run=newRun(env)){
       }
       const regionText=issueField(body,'Region');const region=/vancouver|british columbia|\bbc\b/i.test(regionText)?'Vancouver':'Seattle';
       const suppliedPerformers=issueField(body,'Artist or performers').split(/[,;\n]/).map(x=>x.trim()).filter(Boolean);
-      const raw={sourceEventId:String(issue.number),idIsUnique:true,title:suppliedTitle||parsed.title||String(issue.title||'').replace(/^\[event\]\s*/i,''),description:issueField(body,'Description')||parsed.description||'',startsAt:suppliedStart||parsed.startsAt||'',endsAt:parsed.endsAt||null,venue:issueField(body,'Venue')||parsed.venue||'',venueAddress:issueField(body,'Venue address')||parsed.venueAddress||'',performers:suppliedPerformers.length?suppliedPerformers:parsed.performers||[],city:issueField(body,'City')||parsed.city||'',url:eventLink||parsed.url||issue.html_url,imageUrl:issueField(body,'Image URL')||parsed.imageUrl||'',videoUrl:issueField(body,'Video URL'),videoCaption:issueField(body,'Video caption'),category:issueField(body,'Category')};
+      const raw={sourceEventId:String(issue.number),idIsUnique:true,title:suppliedTitle||parsed.title||String(issue.title||'').replace(/^\[event\]\s*/i,''),description:issueField(body,'Description')||parsed.description||'',startsAt:suppliedStart||parsed.startsAt||'',endsAt:issueField(body,'End date and time')||parsed.endsAt||null,venue:issueField(body,'Venue')||parsed.venue||'',venueAddress:issueField(body,'Venue address')||parsed.venueAddress||'',performers:suppliedPerformers.length?suppliedPerformers:parsed.performers||[],city:issueField(body,'City')||parsed.city||'',url:eventLink||parsed.url||issue.html_url,imageUrl:issueField(body,'Image URL')||parsed.imageUrl||'',videoUrl:issueField(body,'Video URL'),videoCaption:issueField(body,'Video caption'),category:issueField(body,'Category')};
       items.push({raw,source:{...source,region}});
     }
     const events=screenAll(items,diag);

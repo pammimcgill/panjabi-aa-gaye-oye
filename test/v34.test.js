@@ -198,10 +198,13 @@ test('approved GitHub events are published and closing the issue removes them', 
   const issue = number => ({ number, title: `[Event] Sunday Live ${number}`, html_url: `https://github.com/o/r/issues/${number}`, labels: [{ name: 'event' }, { name: 'approved' }],
     body: `### Event link\n\nhttps://example.com/x\n\n### Event title\n\nSunday Live at Nirvana Restaurant ${number}\n\n### Start date and time\n\n${future(20)}\n\n### Region\n\nSeattle` });
   let open = [issue(7), issue(8)];
+  const end = future(21);
+  open[0].body += `\n\n### End date and time\n\n${end}`;
   globalThis.fetch = async () => ({ ok: true, json: async () => open });
   try {
     const run = () => { const r = newRun({}); r.delayMs = 0; return r; };
     assert.equal((await collectGithubEvents({ DB: db, GITHUB_REPO: 'o/r' }, run())).count, 2);
+    assert.deepEqual(db.sqlite.prepare('SELECT source_event_id,ends_at FROM hub_events ORDER BY source_event_id').all().map(x=>[x.source_event_id,x.ends_at]), [['7',new Date(end).toISOString()],['8',null]]);
     open = [issue(7)];
     await collectGithubEvents({ DB: db, GITHUB_REPO: 'o/r' }, run());
     assert.equal(db.sqlite.prepare('SELECT COUNT(*) n FROM hub_events WHERE is_active=1').get().n, 1);
