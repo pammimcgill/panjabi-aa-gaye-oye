@@ -1,3 +1,4 @@
+import { archivePhotoMarkup } from '../public/history-photo.js';
 import { formatEventDate } from '../public/event-time.js';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 
@@ -51,12 +52,13 @@ export function eventCard(event) {
 
 export function storyCard(story, { news = false, lead = false } = {}) {
   const own = Boolean(story.internal);
-  const image = safeImage(story.imageUrl);
+  const image = own && !news ? '' : safeImage(story.imageUrl);
+  const photo = own && !news ? archivePhotoMarkup(story) : '';
   const href = safeHref(story.url, own);
   const meta = news ? `${esc(story.source)} · ${esc(timeAgo(story.publishedAt))}` : own ? `${story.year ? `<strong class="year">${esc(story.year)}</strong> · ` : ''}Our article · ${esc(story.minutes || 1)} min read` : `${esc(story.source)} · Reading link`;
   const pills = (story.topics || []).map(topic => `<span class="pill">${esc(topic)}</span>`).join('');
   const link = href ? (own ? `<a class="card-link" href="${esc(href)}">Read the article →</a>` : `<a class="card-link" href="${esc(href)}" target="_blank" rel="noopener noreferrer">Read at ${esc(story.source)} →</a>`) : '';
-  return `<article class="story-card${lead ? ' lead' : ''}${own ? ' own' : ''}">${image ? `<img src="${esc(image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<div class="story-copy"><div class="eyebrow small">${meta}</div><h2>${esc(story.title)}</h2>${pills ? `<div class="pills">${pills}</div>` : ''}<p>${esc(story.dek || 'Open the original source to read more.')}</p>${link}</div></article>`;
+  return `<article class="story-card${lead ? ' lead' : ''}${own ? ' own' : ''}">${photo || (image ? `<img src="${esc(image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '')}<div class="story-copy"><div class="eyebrow small">${meta}</div><h2>${esc(story.title)}</h2>${pills ? `<div class="pills">${pills}</div>` : ''}<p>${esc(story.dek || 'Open the original source to read more.')}</p>${link}</div></article>`;
 }
 
 function timelineStories(items) {
@@ -86,7 +88,8 @@ export function renderStorySnapshot(html, items = [], { news = false } = {}) {
 export function renderHomeHistorySnapshot(html, items = []) {
   const teasers = items.slice(0, 3).map(story => {
     const href = safeHref(story.internal ? story.url : '/history', true) || '/history';
-    return `<a class="history-teaser" href="${esc(href)}"><div class="teaser-meta">${story.year ? `${esc(story.year)} · ` : ''}${esc(story.source)}</div><h3>${esc(story.title)}</h3>${story.dek ? `<p>${esc(story.dek)}</p>` : ''}</a>`;
+    const photo = archivePhotoMarkup(story, { compact: true });
+    return `<a class="history-teaser${photo ? ' with-archive-photo' : ''}" href="${esc(href)}">${photo}${photo?'<div class="history-teaser-copy">':''}<div class="teaser-meta">${story.year ? `${esc(story.year)} · ` : ''}${esc(story.source)}</div><h3>${esc(story.title)}</h3>${story.dek ? `<p>${esc(story.dek)}</p>` : ''}${photo?'</div>':''}</a>`;
   }).join('');
   let page = replaceContents(html, 'historyFrontGrid', teasers);
   if (items.length) page = hide(page, 'historyFrontLoading');

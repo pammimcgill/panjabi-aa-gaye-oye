@@ -60,7 +60,7 @@ test('article page has share tags, escapes titles and lists sources', () => {
   const html = articlePage(a, { origin: 'https://site.test', more: [{ url: '/history/1-x', internal: true, title: 'Other', source: 'Panjabi Aa Gaye Oye' }] });
   assert.match(html, /<meta property="og:title" content="Tricky &lt;b&gt;&quot;title&quot;&lt;\/b&gt;">/);
   assert.match(html, /rel="canonical" href="https:\/\/site\.test\/history\/42-/); assert.match(html, /Sources &amp; further reading/);
-  assert.match(html, /og:image" content="https:\/\/example\.org\/cover\.jpg"/); assert.ok(!/<b>"title"/.test(html)); assert.match(html, /Keep following the story/);
+  assert.ok(!html.includes('https://example.org/cover.jpg'), 'unverified cover is not rendered or promoted'); assert.ok(!/<b>"title"/.test(html)); assert.match(html, /Keep following the story/);
 });
 
 test('sitemap lists articles', () => {

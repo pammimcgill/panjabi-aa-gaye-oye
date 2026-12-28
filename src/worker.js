@@ -105,7 +105,7 @@ async function githubHistoryArticles(env,limit=30){
 }
 
 function historyListItem(a){
-  return {id:a.id,title:a.title,dek:a.dek,kidsDek:a.kidsDek,url:`/history/${a.slug}`,internal:true,imageUrl:a.imageUrl,source:'Panjabi Aa Gaye Oye',author:a.byline,publishedAt:a.publishedAt,featured:a.featured,topics:a.topics,minutes:a.minutes,year:a.year,chapter:a.chapter.name,chapterNumber:a.chapter.n,chapterSpan:a.chapter.span};
+  return {id:a.id,title:a.title,dek:a.dek,kidsDek:a.kidsDek,url:`/history/${a.slug}`,internal:true,imageUrl:a.historicalImage?.url||null,historicalImage:a.historicalImage,source:'Panjabi Aa Gaye Oye',author:a.byline,publishedAt:a.publishedAt,featured:a.featured,topics:a.topics,minutes:a.minutes,year:a.year,chapter:a.chapter.name,chapterNumber:a.chapter.n,chapterSpan:a.chapter.span};
 }
 
 function tally(items,pick){
