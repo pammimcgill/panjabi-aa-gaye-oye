@@ -33,6 +33,9 @@ function ticketPriceOf(raw) {
 export function rowToEvent(row) {
   row=correctedEventbriteRow(row);
   const dateOnly=legacyDateOnly(row);
+  // Older imports serialized null end dates as the Unix epoch. Never expose
+  // an invalid end date or allow it to mark an upcoming event as a memory.
+  const end = row.ends_at && Date.parse(row.ends_at)>=Date.parse(row.starts_at) ? row.ends_at : null;
   const safeHttp = value => /^https?:\/\//i.test(String(value || '')) ? String(value) : '';
   const performers = String(row.performers || '').split('|').map(x => x.trim()).filter(Boolean);
   if (!performers.length) {
@@ -42,7 +45,7 @@ export function rowToEvent(row) {
   const event = {
     id: row.id, title: row.title, description: row.description || '', category: row.category,
     region: row.region, city: row.city || '', venue: row.venue || '', venueAddress: row.venue_address || '',
-    startsAt: dateOnly?row.starts_at.slice(0,10):row.starts_at, endsAt: dateOnly?null:row.ends_at || null, ...(dateOnly?{dateOnly:true}:{}), ticketUrl: safeHttp(row.url), imageUrl: /^https:\/\//i.test(row.image_url || '') ? row.image_url : null,
+    startsAt: dateOnly?row.starts_at.slice(0,10):row.starts_at, endsAt: dateOnly?null:end, ...(dateOnly?{dateOnly:true}:{}), ticketUrl: safeHttp(row.url), imageUrl: /^https:\/\//i.test(row.image_url || '') ? row.image_url : null,
     source: row.source_name, sourceKind: row.source_kind, sourceEventId: row.source_event_id,
     performers, active: Boolean(row.is_active), videoUrl: row.video_url || '', videoCaption: row.video_caption || ''
   };

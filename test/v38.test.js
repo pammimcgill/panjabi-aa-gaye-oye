@@ -107,3 +107,16 @@ test('expired events remain searchable and every listing opens its own server-re
   const page=await worker.fetch(new Request(`https://site.test${upcoming.events[0].pageUrl}`),env,{waitUntil(){}});
   assert.equal(page.status,200);assert.match(await page.text(),/Karan Aujla Live/);
 });
+
+test('invalid or missing manual end dates never turn a future event into a memory', () => {
+  const start=new Date(Date.now()+86400000).toISOString();
+  const event=rowToEvent(row({source_kind:'manual',starts_at:start,ends_at:'1970-01-01T00:00:00.000Z'}));
+  assert.equal(event.endsAt,null);
+  const html=eventPage(event);
+  assert.match(html,/Tickets \/ official details/);
+  assert.doesNotMatch(html,/"endDate"/);
+  const source={key:'github-events',name:'GitHub manual events',type:'manual',region:'Seattle',allowPast:true};
+  const raw={title:'Punjabi Lohri Festival',startsAt:start,url:'https://example.com/lohri'};
+  assert.equal(normalizeEvent({...raw,endsAt:null},source).endsAt,null);
+  assert.equal(normalizeEvent({...raw,endsAt:'1970-01-01T00:00:00Z'},source).endsAt,null);
+});

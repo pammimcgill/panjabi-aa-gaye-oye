@@ -24,6 +24,12 @@ body:
       label: Start date and time
       description: Optional when the link contains the date and time. Include the time zone when entering it manually.
       placeholder: 2026-10-11T19:00:00-07:00
+  - type: input
+    id: end
+    attributes:
+      label: End date and time
+      description: Optional. Enter only a confirmed end time, including its time zone.
+      placeholder: 2026-10-11T22:00:00-07:00
   - type: dropdown
     id: region
     attributes:
