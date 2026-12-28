@@ -46,3 +46,9 @@ Partition, 1984 and violence against communities are written by a person, read b
 3. Check every direct quotation against its source, or paraphrase it.
 4. Read it aloud once. Cut anything you would not say to a survivor's grandchild.
 5. Add the `history` label to publish. Leave the "AI assistance" field as it is; the page then tells readers.
+
+## Instagram history posts
+- Treat the Instagram feed as an adult historical archive, not a repeat of the children's comics.
+- Use authentic photographs and historical document scans with verified reuse rights, dates, archive credits and original catalogue references. Keep original image watermarks and do not generate or reconstruct historical people or scenes, colorize, or invent details.
+- Vary the editorial hook, layout and length according to the actual record. A portrait, period newspaper, primary law, workplace photograph or place can each tell a distinct story. Avoid repeated opening formulas, generic music or uniform comic templates.
+- Maintain a reviewed caption and source record for each post and approval before publication. If a published carousel needs replacement, verify the corrected post first, then archive the old post without deleting it. Do not automatically archive posts outside the approved replacement list.
