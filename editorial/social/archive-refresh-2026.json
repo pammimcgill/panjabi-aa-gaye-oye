@@ -2,7 +2,7 @@
   "campaign": "archival-replacement-2026-12",
   "account": "5abiaagayeoye",
   "approved": true,
-  "expires": "2027-01-06T00:00:00Z",
+  "expires": "2027-01-15T00:00:00Z",
   "posts": [
     {
       "issue": 3,
@@ -153,6 +153,139 @@
           "source": "https://commons.wikimedia.org/wiki/File:Sikhs_aboard_Komagata_Maru.jpg",
           "imageSource": "https://upload.wikimedia.org/wikipedia/commons/8/8a/Sikhs_aboard_Komagata_Maru.jpg",
           "alt": "Passengers aboard Komagata Maru, Vancouver, 1914. A later challenge to the rule."
+        }
+      ]
+    },
+    {
+      "issue": 34,
+      "previous": null,
+      "topicTitle": "Vancouver’s storefronts bear witness",
+      "caption": "The photographs show the effects of Vancouver’s 1907 anti-Asian riot: damaged windows on Powell Street and boarded-up businesses in Chinatown. The people targeted included Chinese and Japanese residents. These images document what the city’s communities endured, without recreating the violence. Photos: Library and Archives Canada via SACDA; Philip Timms, Vancouver Public Library Historical Photographs (VPL 939). Read the source-backed history through the link in our bio. #VancouverHistory #AsianCanadianHistory",
+      "notBefore": "2027-01-03T00:00:00.000Z",
+      "slides": [
+        {
+          "path": "/instagram/archive-refresh-2026/34/slide-01.jpg",
+          "sha256": "72f6e44bfd122200d29917f40198192b1e6610c5f2f4f2fbddb9ad24f413b8c8",
+          "credit": "Library and Archives Canada via SACDA · Public domain",
+          "source": "https://sacda.ufv.ca/collections/2021_05_019",
+          "imageSource": "https://sacda.ufv.ca/sites/default/files/2026-08/2021_05_019.jpg",
+          "alt": "A Powell Street grocery after the 1907 riot."
+        },
+        {
+          "path": "/instagram/archive-refresh-2026/34/slide-02.jpg",
+          "sha256": "6631b9752cfbf09e4b8c8567359cff1176957f32c345dc461e8e4a55b1d0d61f",
+          "credit": "Philip Timms · Vancouver Public Library VPL 939 · No known restrictions",
+          "source": "https://commons.wikimedia.org/wiki/File:Chinatown_riot_VPL_939_%2810463611326%29.jpg",
+          "imageSource": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Chinatown_riot_VPL_939_%2810463611326%29.jpg",
+          "alt": "Boarded-up businesses on Carrall Street after the riot."
+        }
+      ]
+    },
+    {
+      "issue": 38,
+      "previous": null,
+      "topicTitle": "Inside America’s first gurdwara",
+      "caption": "Two photographs, a year apart, preserve the early Stockton Gurdwara: the wooden temple in 1915 and worshippers inside in January 1916. This was a gathering place for Sikh immigrants, a home for worship and a hub for a growing community. Images: V. Covert Martin, 1915; The Hindusthanee Student, January 1916 (public domain). #StocktonGurdwara #SikhHistory",
+      "notBefore": "2027-01-04T00:00:00.000Z",
+      "slides": [
+        {
+          "path": "/instagram/archive-refresh-2026/38/slide-01.jpg",
+          "sha256": "408d6b34dfa08e75d007bb2447d523681be55407d14bf42ed12e7091fbad4dfa",
+          "credit": "V. Covert Martin, 1915 · Public domain",
+          "source": "https://commons.wikimedia.org/wiki/File:The_Sikh_Temple_in_Stockton,_California,_1915.jpg",
+          "imageSource": "https://upload.wikimedia.org/wikipedia/commons/3/36/The_Sikh_Temple_in_Stockton%2C_California%2C_1915.jpg",
+          "alt": "The original wooden Sikh temple on South Grant Street."
+        },
+        {
+          "path": "/instagram/archive-refresh-2026/38/slide-02.jpg",
+          "sha256": "c30d54eab35bacc4d52370c35c447f7b1e1d2a284254c6e9107727cc4c1ee1db",
+          "credit": "The Hindusthanee Student, Jan. 1916 · Public domain",
+          "source": "https://commons.wikimedia.org/wiki/File:Interior_of_the_Stockton_Gurdwara_%28c._1916%29.jpg",
+          "imageSource": "https://upload.wikimedia.org/wikipedia/commons/7/73/Interior_of_the_Stockton_Gurdwara_%28c._1916%29.jpg",
+          "alt": "Worshippers photographed inside the early Stockton temple; published January 1916."
+        }
+      ]
+    },
+    {
+      "issue": 47,
+      "previous": null,
+      "topicTitle": "A border drawn on a map",
+      "caption": "The U.S. Immigration Act of 1917 restricted immigration from a vast geographic area. This genuine government map illustrates the Asiatic Barred Zone. Sohn Singh’s earlier arrival certificate, from 1913, is a reminder that exclusion preceded the law; it is not a case decided under the 1917 statute. Images: USCIS Historical Library via National Archives, and National Archives record 28817900, public-domain U.S. government records. #ImmigrationHistory #PunjabiDiaspora",
+      "notBefore": "2027-01-05T00:00:00.000Z",
+      "slides": [
+        {
+          "path": "/instagram/archive-refresh-2026/47/slide-01.jpg",
+          "sha256": "7500a644f278374a4975676e0ce39b483725d96bcb9a1a01c938aa31c530676d",
+          "credit": "USCIS Historical Library via National Archives · Public domain",
+          "source": "https://www.archives.gov/research/aapi/immigration",
+          "imageSource": "https://www.archives.gov/files/research/aapi/map-from-immigration-act-1917-uscis-library.jpg",
+          "alt": "The Asiatic Barred Zone shown in a 1917 immigration-law publication."
+        },
+        {
+          "path": "/instagram/archive-refresh-2026/47/slide-02.jpg",
+          "sha256": "b583f653d8667977a215da6f58709f76a0147d02cd3a0e1b5c731784dbc0b5a6",
+          "credit": "US National Archives, record 28817900 · Public domain",
+          "source": "https://catalog.archives.gov/id/28817900",
+          "imageSource": "https://www.archives.gov/files/research/aapi/sohn-singh-12815-008-11-28817900.jpg",
+          "alt": "Sohn Singh’s 1913 arrival certificate. It predates the 1917 statute."
+        }
+      ]
+    },
+    {
+      "issue": 54,
+      "previous": null,
+      "topicTitle": "From Oregon’s mills to a newspaper",
+      "caption": "Working communities along the Columbia River helped lay the foundations of the Ghadar movement in 1913. Its publishing headquarters in San Francisco printed in languages readers could use, including Punjabi. Swipe to meet three of the leaders in a 1915 portrait (not a photograph of the Astoria convention). Images: Ghadar newspaper, December 23, 1913; University of California Berkeley South/Southeast Asia Library via Wikimedia Commons (public domain). #Ghadar #Astoria #PunjabiHistory",
+      "notBefore": "2027-01-06T00:00:00.000Z",
+      "slides": [
+        {
+          "path": "/instagram/archive-refresh-2026/54/slide-01.jpg",
+          "sha256": "c955c5b018297b1459e016f5e0be2f04e48994c65bdb86083d8bd7d88d15d35c",
+          "credit": "Ghadar Party newspaper · Public domain",
+          "source": "https://commons.wikimedia.org/wiki/File:Front-page_of_the_second_issue_of_the_Punjabi_edition_of_%27Ghadar%27%2C_a_Ghadar_Party_newspaper%2C_23_December_1913_issue.jpg",
+          "imageSource": "https://upload.wikimedia.org/wikipedia/commons/9/97/Front-page_of_the_second_issue_of_the_Punjabi_edition_of_%27Ghadar%27%2C_a_Ghadar_Party_newspaper%2C_23_December_1913_issue.jpg",
+          "alt": "The second Punjabi issue of Ghadar, December 23, 1913."
+        },
+        {
+          "path": "/instagram/archive-refresh-2026/54/slide-02.jpg",
+          "sha256": "2a11dc3a0b7451b60618a3690c81853bd52b162267c3f366db8bc9e8e68305f6",
+          "credit": "UC Berkeley South/Southeast Asia Library · Public domain",
+          "source": "https://commons.wikimedia.org/wiki/File:Ghadar_Party_leaders.jpg",
+          "imageSource": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Ghadar_Party_leaders.jpg",
+          "alt": "Sohan Singh Bhakna, Mohammed Barkatullah and Bhagwan Singh, 1915. Not the Astoria meeting."
+        }
+      ]
+    },
+    {
+      "issue": 56,
+      "previous": null,
+      "topicTitle": "Paldi: a Punjabi mill town on Vancouver Island",
+      "caption": "Paldi was a Punjabi mill town on Vancouver Island, where children grew up in a community of Punjabi, Japanese, Chinese and European Canadian families. These three original photographs show the Mayo School class of 1934, sisters Deol Kaur and Mohinder Kaur on a boardwalk, and schoolgirls in 1938–39. The photographs are preserved by Cowichan Valley Museum and Archives, via SACDA (public domain). Read the full history through the link in our bio. #Paldi #VancouverIsland #PunjabiHistory",
+      "notBefore": "2027-01-07T00:00:00.000Z",
+      "slides": [
+        {
+          "path": "/instagram/archive-refresh-2026/56/slide-01.jpg",
+          "sha256": "dd182546b550bfff7c3126ae563f4cfa946743ee994a33038ba978aeb7ff092e",
+          "credit": "Cowichan Valley Museum and Archives via SACDA · Public domain",
+          "source": "https://sacda.ufv.ca/collections/2020_06_07_139",
+          "imageSource": "https://sacda.ufv.ca/sites/default/files/2026-07/2020_06_07_139.jpg",
+          "alt": "Mayo School pupils and their teacher, 1934."
+        },
+        {
+          "path": "/instagram/archive-refresh-2026/56/slide-02.jpg",
+          "sha256": "a2317085ef5f1e10511149be0e9880a116671c6733d5228abc129a00a19aaa84",
+          "credit": "Cowichan Valley Museum and Archives via SACDA · Public domain",
+          "source": "https://sacda.ufv.ca/collections/2020_06_11_026",
+          "imageSource": "https://sacda.ufv.ca/sites/default/files/2026-07/2020_06_11_026.jpg",
+          "alt": "Deol Kaur and Mohinder Kaur on the Paldi boardwalk, probably in the 1930s."
+        },
+        {
+          "path": "/instagram/archive-refresh-2026/56/slide-03.jpg",
+          "sha256": "0760ea5344bda2f552fcd1511b137aeb46911c331614520e1cbdf31176397e84",
+          "credit": "Cowichan Valley Museum and Archives via SACDA · Public domain",
+          "source": "https://sacda.ufv.ca/collections/2020_06_09_005",
+          "imageSource": "https://sacda.ufv.ca/sites/default/files/2026-07/2020_06_09_005.jpg",
+          "alt": "Schoolgirls at Paldi in 1938 or 1939."
         }
       ]
     }
