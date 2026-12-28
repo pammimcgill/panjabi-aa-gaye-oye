@@ -1,3 +1,4 @@
+import { archivePhotoMarkup } from './history-photo.js';
 import { formatEventDate } from './event-time.js';
 import { createEventMapController } from './event-map.js';
 
@@ -61,7 +62,7 @@ export async function mountStories(section){
     const meta=isNews?`${esc(x.source)} · ${esc(timeAgo(x.publishedAt))}`:own?`${x.year?`<strong class="year">${esc(x.year)}</strong> · `:''}Our article · ${esc(x.minutes||1)} min read`:`${esc(x.source)} · Reading link`;
     const pills=(x.topics||[]).map(t=>`<span class="pill">${esc(t)}</span>`).join('');
     const link=own?`<a class="card-link" href="${esc(x.url)}">Read the article →</a>`:`<a class="card-link" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Read at ${esc(x.source)} →</a>`;
-    return `<article class="story-card${lead?' lead':''}${own?' own':''}">${x.imageUrl?`<img src="${esc(x.imageUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<div class="story-copy"><div class="eyebrow small">${meta}</div><h2>${esc(x.title)}</h2>${pills?(isNews?`<div class="pills">${pills}</div>`:`<details><summary>Topics &amp; tags</summary><div class="pills">${pills}</div></details>`):''}<p>${esc(x.dek||'Open the original source to read more.')}</p>${link}</div></article>`;
+    return `<article class="story-card${lead?' lead':''}${own?' own':''}">${own&&!isNews?archivePhotoMarkup(x):(x.imageUrl?`<img src="${esc(x.imageUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'')}<div class="story-copy"><div class="eyebrow small">${meta}</div><h2>${esc(x.title)}</h2>${pills?(isNews?`<div class="pills">${pills}</div>`:`<details><summary>Topics &amp; tags</summary><div class="pills">${pills}</div></details>`):''}<p>${esc(x.dek||'Open the original source to read more.')}</p>${link}</div></article>`;
   };
   const render=()=>{
     const chronological=!isNews;
@@ -96,7 +97,7 @@ export async function mountStories(section){
 
 export async function mountFeaturedHistory(){
   const grid=document.querySelector('#historyFrontGrid'),loading=document.querySelector('#historyFrontLoading');if(!grid)return;
-  try{const data=await getJson('/api/history?limit=3');const rows=data.items||[];grid.innerHTML=rows.map(x=>`<a class="history-teaser" href="${esc(x.internal?x.url:'/history')}"><div class="teaser-meta">${x.year?`${esc(x.year)} · `:''}${esc(x.source)}</div><h3>${esc(x.title)}</h3>${x.dek?`<p>${esc(x.dek)}</p>`:''}</a>`).join('');loading.classList.add('hidden');if(!rows.length)grid.innerHTML='<div class="empty">The first history stories are being prepared.</div>'}
+  try{const data=await getJson('/api/history?limit=3');const rows=data.items||[];grid.innerHTML=rows.map(x=>{const photo=archivePhotoMarkup(x,{compact:true});return `<a class="history-teaser${photo?' with-archive-photo':''}" href="${esc(x.internal?x.url:'/history')}">${photo}${photo?'<div class="history-teaser-copy">':''}<div class="teaser-meta">${x.year?`${esc(x.year)} · `:''}${esc(x.source)}</div><h3>${esc(x.title)}</h3>${x.dek?`<p>${esc(x.dek)}</p>`:''}${photo?'</div>':''}</a>`}).join('');loading.classList.add('hidden');if(!rows.length)grid.innerHTML='<div class="empty">The first history stories are being prepared.</div>'}
   catch{loading.textContent='The history archive is temporarily unavailable.'}
 }
 

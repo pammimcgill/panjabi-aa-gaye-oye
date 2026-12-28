@@ -181,7 +181,7 @@ const fmtLong = value => { try { return new Intl.DateTimeFormat('en-US', { month
 export function articlePage(article, { origin = '', more = [], comicAvailable = false } = {}) {
   const url = `${origin}/history/${article.slug}`;
   const description = article.dek;
-  const socialImage = article.imageUrl || article.historicalImage?.url || null;
+  const socialImage = article.historicalImage?.url || null;
   const image = socialImage ? `<meta property="og:image" content="${esc(socialImage)}"><meta name="twitter:image" content="${esc(socialImage)}">` : '';
   const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Article', headline: article.title, description,
     datePublished: article.publishedAt, dateModified: article.updatedAt, author: { '@type': 'Person', name: article.byline },
@@ -204,7 +204,6 @@ export function articlePage(article, { origin = '', more = [], comicAvailable = 
 <main class="shell"><article class="article"><div class="article-backlinks"><a class="back-link" href="/history">← All history</a>${kidsLink}</div>
 <header class="article-head"><div class="eyebrow small">The arrival${article.chapter && article.chapter.n !== 99 ? ` · Chapter ${article.chapter.n}, ${esc(article.chapter.name)}` : ''}${article.year ? ` · ${article.year}` : ''}</div><h1>${esc(article.title)}</h1><p class="article-dek">${esc(article.dek)}</p>
 <div class="article-meta"><span>${esc(article.byline)}</span><span>${esc(fmtLong(article.publishedAt))}</span><span>${article.minutes} min read</span></div>${topics?`<details><summary>Topics &amp; tags</summary><div class="pills">${topics}</div></details>`:''}</header>
-${article.imageUrl ? `<img class="article-cover" src="${esc(article.imageUrl)}" alt="" referrerpolicy="no-referrer">` : ''}
 ${historicalPhoto}<div class="article-body">${renderMarkdown(article.body)}</div>${sources}
 <div class="editorial-note"><strong>Found a mistake?</strong> History needs care. Write to <a href="mailto:events@panjabiaagayeoye.com">events@panjabiaagayeoye.com</a> with the correction and a source.</div>${article.aiAssisted ? '<details class="ai-disclosure"><summary>About AI assistance</summary><p>This article was drafted with AI assistance using Claude web search, then reviewed by a person before publication. Please check the listed sources for yourself.</p></details>' : ''}</article>${others}</main>
 <footer class="shell"><a class="brand-wrap" href="/"><div class="logo-mark">ਪੰ</div><div class="brand">PANJABI <span>AA GAYE OYE</span></div></a><p>Read widely. Check sources. Preserve memory.</p></footer></body></html>`;
