@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Generate eight Punjabi passages with saved Baba Ji voice
+      - name: Generate eight Punjabi passages with available older male voice
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: |
@@ -27,10 +27,18 @@ jobs:
                   with urllib.request.urlopen(req,timeout=95) as r: return r.read()
               except urllib.error.HTTPError as e:
                   raise SystemExit(f"ElevenLabs HTTP {e.code} on {path.split('?')[0]}: {e.read().decode(errors='replace')[:300]}")
-          voices=json.loads(request("/v2/voices?search="+urllib.parse.quote("Baba Ji")+"&page_size=30")).get("voices",[])
-          matches=[v for v in voices if "".join(v.get("name","").lower().split())=="babaji"]
-          if len(matches)!=1: raise SystemExit(f"Expected one Baba Ji voice, got {len(matches)}")
-          voice=matches[0]["voice_id"]
+          voices=json.loads(request("/v2/voices?page_size=100")).get("voices",[])
+          def labels(v):
+              return json.dumps(v.get("labels",{}), ensure_ascii=False).lower()
+          def ranking(v):
+              l=labels(v)
+              name=v.get("name","").lower()
+              return (100*("punjabi" in l)+50*("indian" in l or "india" in l or "hindi" in l)+30*("old" in l or "senior" in l)+15*("middle" in l)+10*("narration" in l or "story" in l)+5*("deep" in l or "warm" in l)+2*(name in ("george","brian","daniel")))
+          choices=[v for v in voices if v.get("category")=="premade" and v.get("labels",{}).get("gender","").lower()=="male"]
+          if not choices: raise SystemExit("No authorized premade male voice found")
+          selected=max(choices,key=ranking)
+          voice=selected["voice_id"]
+          print("Selected available premade voice:",selected.get("name"),labels(selected),flush=True)
           sections=["ਵਿਕਟੋਰੀਆ ਤੋਂ ਉੱਤਰ ਵੱਲ, ਡੰਕਨ ਦੇ ਨੇੜੇ ਇੱਕ ਨਿੱਕੀ ਜਿਹੀ ਬਸਤੀ ਹੈ। ਪਾਲਦੀ। ਪਰ ਕੀ ਤੁਸੀਂ ਜਾਣਦੇ ਹੋ, ਇਹ ਨਾਂ ਕਿੱਥੋਂ ਆਇਆ?","ਇਸ ਨਾਂ ਦੀਆਂ ਜੜ੍ਹਾਂ ਪੰਜਾਬ ਦੇ ਜ਼ਿਲ੍ਹਾ ਹੁਸ਼ਿਆਰਪੁਰ ਦੇ ਪਿੰਡ ਪਾਲਦੀ ਵਿੱਚ ਹਨ। ਇਹੀ ਮਾਇਓ ਸਿੰਘ ਮਨਹਾਸ ਦਾ ਪਿੰਡ ਸੀ।","ਲਗਭਗ ਉੱਨੀ ਸੌ ਛੇ ਵਿੱਚ ਮਾਇਓ ਸਿੰਘ ਕੈਨੇਡਾ ਆਇਆ। ਲੱਕੜ ਦੀਆਂ ਮਿੱਲਾਂ ਵਿੱਚ ਉਸ ਨੇ ਮਿਹਨਤ ਕੀਤੀ ਅਤੇ ਕੰਮ ਸਿੱਖਿਆ।","ਉੱਨੀ ਸੌ ਸਤਾਰਾਂ ਵਿੱਚ, ਉਸ ਨੇ ਹੋਰ ਪੰਜਾਬੀ ਕਾਮਿਆਂ ਨਾਲ ਰਲ ਕੇ ਆਪਣੀ ਲੱਕੜ ਦੀ ਕੰਪਨੀ ਬਣਾਈ।","ਮਿੱਲ ਦੇ ਆਲੇ ਦੁਆਲੇ ਇੱਕ ਬਸਤੀ ਵੱਸ ਗਈ। ਉੱਨੀ ਸੌ ਛੱਤੀ ਵਿੱਚ ਉਸ ਦਾ ਨਾਂ ਪਾਲਦੀ ਪਿਆ। ਆਪਣੇ ਪਿੰਡ ਦੀ ਯਾਦ ਵਿੱਚ।","ਪੰਜਾਬੀ, ਜਪਾਨੀ, ਚੀਨੀ ਅਤੇ ਯੂਰਪੀ ਮੂਲ ਦੇ ਪਰਿਵਾਰ ਇੱਥੇ ਰਲ ਮਿਲ ਕੇ ਰਹਿੰਦੇ ਸਨ। ਉਨ੍ਹਾਂ ਦੇ ਬੱਚੇ ਇਕੱਠੇ ਸਕੂਲ ਜਾਂਦੇ ਸਨ।","ਉੱਨੀ ਸੌ ਬਤਾਲੀ ਵਿੱਚ ਜਪਾਨੀ ਮੂਲ ਦੇ ਕੈਨੇਡੀਅਨ ਪਰਿਵਾਰਾਂ ਨੂੰ ਜ਼ਬਰਦਸਤੀ ਇੱਥੋਂ ਹਟਾ ਦਿੱਤਾ ਗਿਆ। ਪਰ ਇਹ ਤਸਵੀਰਾਂ ਅੱਜ ਵੀ ਉਸ ਸਾਂਝ ਦੀ ਗਵਾਹੀ ਦਿੰਦੀਆਂ ਹਨ।","ਇੱਕ ਪਾਲਦੀ ਨੇ ਉਨ੍ਹਾਂ ਨੂੰ ਜੜ੍ਹਾਂ ਦਿੱਤੀਆਂ। ਦੂਜੀ ਪਾਲਦੀ ਨੇ ਉਨ੍ਹਾਂ ਨੂੰ ਘਰ ਦਿੱਤਾ।"]
           out=pathlib.Path("narration");out.mkdir()
           for i,line in enumerate(sections):
