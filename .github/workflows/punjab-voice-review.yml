@@ -1,0 +1,79 @@
+name: Punjab departure narration review
+on:
+  push:
+    branches: [punjab-reel-voice-review-20261231]
+    paths: ['.github/workflows/punjab-voice-review.yml']
+permissions:
+  contents: read
+jobs:
+  narration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Generate seven Punjabi passages with available older male voice
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: |
+          python - <<'PY'
+          import json, os, pathlib, urllib.request, urllib.parse, urllib.error
+          key=os.environ["ELEVENLABS_API_KEY"]
+          if not key: raise SystemExit("ElevenLabs secret missing")
+          base="https://api.elevenlabs.io"
+          def request(path, data=None):
+              h={"xi-api-key":key}
+              if data is not None: h["Content-Type"]="application/json"
+              req=urllib.request.Request(base+path, data=json.dumps(data,ensure_ascii=False).encode() if data is not None else None,headers=h)
+              try:
+                  with urllib.request.urlopen(req,timeout=95) as r: return r.read()
+              except urllib.error.HTTPError as e:
+                  raise SystemExit(f"ElevenLabs HTTP {e.code} on {path.split('?')[0]}: {e.read().decode(errors='replace')[:300]}")
+          voices=json.loads(request("/v2/voices?page_size=100")).get("voices",[])
+          def labels(v):
+              return json.dumps(v.get("labels",{}), ensure_ascii=False).lower()
+          choices=[v for v in voices if v.get("category")=="premade" and v.get("name","").lower().startswith("bill")]
+          if len(choices)!=1: raise SystemExit("The previously approved Bill narrator is unavailable")
+          selected=choices[0]
+          voice=selected["voice_id"]
+          print("Selected available premade voice:",selected.get("name"),labels(selected),flush=True)
+          sections=["ਪੁੱਤ, ਇਹ ਤਸਵੀਰ ਵੇਖ। ਇੱਕ ਪਿਓ ਆਪਣੇ ਬੱਚੇ ਨਾਲ ਮਿੱਟੀ ਦੇ ਖਿਡੌਣੇ ਖ਼ਰੀਦ ਰਿਹਾ ਏ। ਇਹ ਉਸ ਵੇਲੇ ਦੇ ਪੰਜਾਬ ਦੀ ਇੱਕ ਗਲੀ ਹੈ।", "ਉੱਨੀਵੀਂ ਸਦੀ ਦੇ ਅਖੀਰ ਵਿੱਚ, ਅੰਗਰੇਜ਼ਾਂ ਦੇ ਰਾਜ ਹੇਠ, ਕਰਜ਼ੇ ਕਾਰਨ ਕਈ ਕਿਸਾਨਾਂ ਦੀ ਆਪਣੀ ਜ਼ਮੀਨ ਵੀ ਹੱਥੋਂ ਨਿਕਲਣ ਲੱਗੀ।", "ਪੱਛਮੀ ਪੰਜਾਬ ਵਿੱਚ ਨਵੀਆਂ ਨਹਿਰਾਂ ਬਣੀਆਂ। ਕਈ ਪਰਿਵਾਰ ਨਵੀਂ ਜ਼ਮੀਨ ਵਸਾਉਣ ਲਈ ਉੱਥੇ ਚਲੇ ਗਏ।", "ਫ਼ੌਜ ਵਿੱਚ ਗਏ ਪੰਜਾਬੀਆਂ ਨੂੰ ਦੂਰ ਦੇ ਮੁਲਕ ਵੇਖਣ ਦਾ ਮੌਕਾ ਮਿਲਿਆ। ਸੰਨ ਅਠਾਰਾਂ ਸੌ ਸਤਾਨਵੇਂ ਵਿੱਚ ਸਿੱਖ ਫ਼ੌਜੀਆਂ ਦਾ ਇੱਕ ਜਥਾ ਕੈਨੇਡਾ ਵੀ ਆਇਆ।", "ਫਿਰ ਕਈ ਪੰਜਾਬੀ ਸਮੁੰਦਰ ਪਾਰ ਕਰਕੇ ਕੈਨੇਡਾ ਆਏ। ਸਿਰਫ਼ ਆਪਣੇ ਲਈ ਨਹੀਂ, ਪਿੱਛੇ ਰਹਿ ਗਏ ਪਰਿਵਾਰਾਂ ਦੇ ਚੰਗੇ ਭਵਿੱਖ ਲਈ ਵੀ।", "ਵੇਖ ਪੁੱਤ, ਇਹ ਪੋਰਟ ਮੂਡੀ ਦੀ ਲੱਕੜ ਦੀ ਮਿੱਲ ਦੇ ਮਜ਼ਦੂਰ ਨੇ। ਇਹ ਤਸਵੀਰ ਸੰਨ ਉੱਨੀ ਸੌ ਸੱਤ ਵਿੱਚ ਛਪੀ ਸੀ। ਇਨ੍ਹਾਂ ਵਰਗੇ ਕਈ ਪੰਜਾਬੀਆਂ ਨੇ ਮਿੱਲਾਂ ਵਿੱਚ ਮਿਹਨਤ ਕਰਕੇ ਆਪਣੇ ਘਰ ਚਲਾਏ।", "ਉਹ ਪੰਜਾਬ ਛੱਡ ਕੇ ਤਾਂ ਆ ਗਏ, ਪੁੱਤ। ਪਰ ਪੰਜਾਬ ਉਹਨਾਂ ਦੇ ਦਿਲਾਂ ਵਿੱਚੋਂ ਕਦੇ ਨਹੀਂ ਗਿਆ।"]
+          try:
+              sub=json.loads(request("/v1/user/subscription"))
+          except SystemExit:
+              raise SystemExit("Cannot confirm available ElevenLabs quota; no synthesis attempted")
+          tier=sub.get("tier","unknown")
+          used=sub.get("character_count")
+          limit=sub.get("character_limit")
+          print("Plan:",tier,"used:",used,"limit:",limit,flush=True)
+          if not isinstance(used,int) or not isinstance(limit,int) or limit-used < 2*sum(map(len,sections)):
+              raise SystemExit("Insufficient verified included quota; no synthesis attempted")
+          out=pathlib.Path("narration");out.mkdir()
+          for i,line in enumerate(sections):
+              data={"text":line,"model_id":"eleven_v3","voice_settings":{"stability":0.5},"language_code":"pa"}
+              result=request("/v1/text-to-speech/"+voice+"?output_format=mp3_44100_128",data)
+              (out/f"voice-{i}.mp3").write_bytes(result)
+              print(f"Generated segment {i+1}: {len(result)} bytes",flush=True)
+          
+          PY
+      - name: Encrypt review audio
+        run: |
+          cat > review-public.pem <<'PEM'
+          -----BEGIN PUBLIC KEY-----
+          MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApftjN8sDwGRvPrIOMFcY
+          qSssw0xxC+8BpdZXzcUNMawndyiqkV70NCF+aOEHC7zpXH+P0JjMyJJVE0JyEBCo
+          Dm0N5j3/BwzO+2FMGJTvjAcQap19dTszYSIQ02pUH3wxKjoZ9NrZQbnpu9Vv8xsM
+          t598NtPRTjeiMxj1Vr5ZrWubjXAEVzyCjUp9yZTWQBeTpEqKjOnBUZ9Ylg2SJrpQ
+          rJa4igpAu2VD3kEsywwyBVonWEX0XYaMtBu11Q1UWIuM/BvXE1z0g03hZPgSEFav
+          3DeOxhe6xFw5jmnoaD+Us3vTuMC6N7PpldQ4AlM07lSCAA7ERWsPm2i7bAz0esh1
+          uwIDAQAB
+          -----END PUBLIC KEY-----
+          PEM
+          mkdir encrypted
+          tar -czf narration.tar.gz narration
+          openssl rand -hex 32 > password
+          openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -in narration.tar.gz -out encrypted/narration.enc -pass file:password
+          openssl pkeyutl -encrypt -pubin -inkey review-public.pem -pkeyopt rsa_padding_mode:oaep -in password -out encrypted/password.enc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: punjab-voice-review-encrypted
+          path: encrypted/
+          retention-days: 1
