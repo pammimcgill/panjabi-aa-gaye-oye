@@ -38,8 +38,13 @@ jobs:
           sections=["ਪੁੱਤ, ਇਹ ਤਸਵੀਰ ਵੇਖ। ਇੱਕ ਪਿਓ ਆਪਣੇ ਬੱਚੇ ਨਾਲ ਮਿੱਟੀ ਦੇ ਖਿਡੌਣੇ ਖ਼ਰੀਦ ਰਿਹਾ ਏ। ਇਹ ਉਸ ਵੇਲੇ ਦੇ ਪੰਜਾਬ ਦੀ ਇੱਕ ਗਲੀ ਹੈ।", "ਉੱਨੀਵੀਂ ਸਦੀ ਦੇ ਅਖੀਰ ਵਿੱਚ, ਅੰਗਰੇਜ਼ਾਂ ਦੇ ਰਾਜ ਹੇਠ, ਕਰਜ਼ੇ ਕਾਰਨ ਕਈ ਕਿਸਾਨਾਂ ਦੀ ਆਪਣੀ ਜ਼ਮੀਨ ਵੀ ਹੱਥੋਂ ਨਿਕਲਣ ਲੱਗੀ।", "ਪੱਛਮੀ ਪੰਜਾਬ ਵਿੱਚ ਨਵੀਆਂ ਨਹਿਰਾਂ ਬਣੀਆਂ। ਕਈ ਪਰਿਵਾਰ ਨਵੀਂ ਜ਼ਮੀਨ ਵਸਾਉਣ ਲਈ ਉੱਥੇ ਚਲੇ ਗਏ।", "ਫ਼ੌਜ ਵਿੱਚ ਗਏ ਪੰਜਾਬੀਆਂ ਨੂੰ ਦੂਰ ਦੇ ਮੁਲਕ ਵੇਖਣ ਦਾ ਮੌਕਾ ਮਿਲਿਆ। ਸੰਨ ਅਠਾਰਾਂ ਸੌ ਸਤਾਨਵੇਂ ਵਿੱਚ ਸਿੱਖ ਫ਼ੌਜੀਆਂ ਦਾ ਇੱਕ ਜਥਾ ਕੈਨੇਡਾ ਵੀ ਆਇਆ।", "ਫਿਰ ਕਈ ਪੰਜਾਬੀ ਸਮੁੰਦਰ ਪਾਰ ਕਰਕੇ ਕੈਨੇਡਾ ਆਏ। ਸਿਰਫ਼ ਆਪਣੇ ਲਈ ਨਹੀਂ, ਪਿੱਛੇ ਰਹਿ ਗਏ ਪਰਿਵਾਰਾਂ ਦੇ ਚੰਗੇ ਭਵਿੱਖ ਲਈ ਵੀ।", "ਵੇਖ ਪੁੱਤ, ਇਹ ਪੋਰਟ ਮੂਡੀ ਦੀ ਲੱਕੜ ਦੀ ਮਿੱਲ ਦੇ ਮਜ਼ਦੂਰ ਨੇ। ਇਹ ਤਸਵੀਰ ਸੰਨ ਉੱਨੀ ਸੌ ਸੱਤ ਵਿੱਚ ਛਪੀ ਸੀ। ਇਨ੍ਹਾਂ ਵਰਗੇ ਕਈ ਪੰਜਾਬੀਆਂ ਨੇ ਮਿੱਲਾਂ ਵਿੱਚ ਮਿਹਨਤ ਕਰਕੇ ਆਪਣੇ ਘਰ ਚਲਾਏ।", "ਉਹ ਪੰਜਾਬ ਛੱਡ ਕੇ ਤਾਂ ਆ ਗਏ, ਪੁੱਤ। ਪਰ ਪੰਜਾਬ ਉਹਨਾਂ ਦੇ ਦਿਲਾਂ ਵਿੱਚੋਂ ਕਦੇ ਨਹੀਂ ਗਿਆ।"]
           try:
               sub=json.loads(request("/v1/user/subscription"))
-          except SystemExit:
-              raise SystemExit("Cannot confirm available ElevenLabs quota; no synthesis attempted")
+          except SystemExit as e:
+              print(str(e)[:400],flush=True)
+              try:
+                  sub=json.loads(request("/v1/user")).get("subscription",{})
+              except SystemExit as e2:
+                  print(str(e2)[:400],flush=True)
+                  raise SystemExit("Cannot confirm available ElevenLabs quota; no synthesis attempted")
           tier=sub.get("tier","unknown")
           used=sub.get("character_count")
           limit=sub.get("character_limit")
