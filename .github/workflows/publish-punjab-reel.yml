@@ -1,0 +1,26 @@
+name: Publish approved Why They Left Punjab reel (Instagram only)
+on:
+  push:
+    branches: [publish-punjab-reel-20270101]
+    paths: ['.github/workflows/publish-punjab-reel.yml']
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: instagram-why-they-left-punjab-google-v1
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Publish only the approved Instagram reel and verify it
+        env:
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/publish-punjab-reel.mjs
