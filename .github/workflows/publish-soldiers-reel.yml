@@ -1,0 +1,26 @@
+name: Publish approved 1902 Sikh soldiers reel (Instagram only)
+on:
+  push:
+    branches: [publish-soldiers-reel-20270102]
+    paths: ['.github/workflows/publish-soldiers-reel.yml']
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: instagram-1902-sikh-soldiers-google-v1
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Publish only the approved Instagram reel and verify it
+        env:
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/publish-soldiers-reel.mjs
