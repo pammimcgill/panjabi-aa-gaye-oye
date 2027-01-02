@@ -1,0 +1,67 @@
+name: 22 Years Apart Google narration review
+on:
+  push:
+    branches: [mill-reel-google-review-20270102]
+    paths: ['.github/workflows/mill-google-voice-review.yml']
+permissions:
+  contents: read
+jobs:
+  narration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Generate Punjabi narration with existing Google API credential
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          GOOGLE_AI_API_KEY: ${{ secrets.GOOGLE_AI_API_KEY }}
+        run: |
+          python - <<'PY'
+          import json,os,pathlib,urllib.request,urllib.error,base64,wave,io,math,array
+          key=os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or os.getenv("GOOGLE_AI_API_KEY")
+          if not key: raise SystemExit("No existing Google API key configured in this repository. No synthesis attempted.")
+          sections=["ਬਾਈ ਸਾਲ, ਪੁੱਤ। ਸੋਚ, ਆਪਣੇ ਜੀਵਨ ਸਾਥੀ ਤੋਂ ਬਾਈ ਸਾਲ ਦੂਰ ਰਹਿਣਾ ਕਿੰਨਾ ਔਖਾ ਹੋਵੇਗਾ।","ਉੱਨੀ ਸੌ ਸੱਤ ਵਿੱਚ, ਸੋਲਾਂ ਸਾਲਾਂ ਦਾ ਨਰਾਇਣ ਸਿੰਘ ਦੋਸਾਂਝ ਕਲਾਂ ਤੋਂ ਕੈਨੇਡਾ ਆਇਆ। ਮਹਾ ਕੌਰ ਪੰਜਾਬ ਹੀ ਰਹਿ ਗਈ।","ਪਰਿਵਾਰ ਦੀਆਂ ਯਾਦਾਂ ਮੁਤਾਬਕ, ਫਰੇਜ਼ਰ ਮਿੱਲ ਵਿੱਚ ਉਹ ਦਸ ਸੈਂਟ ਘੰਟੇ ਦੀ ਮਜ਼ਦੂਰੀ ਤੋਂ ਸ਼ੁਰੂ ਹੋਇਆ। ਕਈ ਵਾਰ ਬਾਰਾਂ ਘੰਟਿਆਂ ਤੋਂ ਵੀ ਵੱਧ ਕੰਮ ਕਰਦਾ ਸੀ।","ਕਮਾਈ ਦਾ ਬਹੁਤਾ ਹਿੱਸਾ ਪੰਜਾਬ ਭੇਜਦਾ ਸੀ। ਕੈਨੇਡਾ ਦੇ ਭੇਦਭਾਵ ਵਾਲੇ ਕਾਨੂੰਨਾਂ ਕਰਕੇ ਕਿੰਨੇ ਹੀ ਪੰਜਾਬੀ ਪਰਿਵਾਰ ਦੂਰ ਰਹਿਣ ਲਈ ਮਜਬੂਰ ਸਨ।","ਉੱਨੀ ਸੌ ਉੱਨੀ ਵਿੱਚ ਪਰਿਵਾਰਾਂ ਦੇ ਆਉਣ ਦਾ ਰਾਹ ਕੁਝ ਖੁੱਲ੍ਹਿਆ। ਪਰ ਮਹਾ ਕੌਰ ਨੂੰ ਹੋਰ ਦਸ ਸਾਲ ਉਡੀਕ ਕਰਨੀ ਪਈ।","ਅਖ਼ੀਰ, ਉੱਨੀ ਸੌ ਉਣੱਤੀ ਵਿੱਚ, ਮਹਾ ਕੌਰ ਐਮਪ੍ਰੈੱਸ ਆਫ਼ ਫਰਾਂਸ ਜਹਾਜ਼ ਰਾਹੀਂ ਕੈਨੇਡਾ ਆਈ। ਅਗਲੇ ਸਾਲ ਉਹਨਾਂ ਦਾ ਪਹਿਲਾ ਪੁੱਤਰ ਇੱਥੇ ਜੰਮਿਆ।","ਪੁੱਤ, ਜਿਹੜੀ ਧਰਤੀ ਅੱਜ ਸਾਡਾ ਘਰ ਏ, ਉਹ ਘਰ ਬਣਾਉਣ ਲਈ ਕਿਸੇ ਨੇ ਆਪਣੀ ਜਵਾਨੀ ਉਡੀਕ ਵਿੱਚ ਗੁਜ਼ਾਰੀ ਸੀ। ਆਪਣੇ ਬਜ਼ੁਰਗਾਂ ਦੀਆਂ ਹੋਰ ਕਹਾਣੀਆਂ ਲਈ ਸਾਡੇ ਨਾਲ ਜੁੜੋ।"]
+          style="Natural rural Majhi Punjabi, elderly grandfather speaking to his grandchild. Low lightly raspy and warm, reflective, gentle, intimate and unhurried, not theatrical. Exact Gurmukhi transcript only. No additional words or music."
+          out=pathlib.Path("narration");out.mkdir()
+          for i,line in enumerate(sections):
+              data={"model":"gemini-3.8-flash-tts","input":[{"type":"user_input","content":[{"type":"text","text":line,"annotations":[{"type":"speech_metadata","style":style}]}]}],"response_format":{"type":"audio"},"generation_config":{"speech_config":[{"voice":"Algenib"}]}}
+              req=urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/interactions",data=json.dumps(data,ensure_ascii=False).encode(),headers={"x-goog-api-key":key,"Content-Type":"application/json"})
+              try:
+                  with urllib.request.urlopen(req,timeout=90) as r: result=json.load(r)
+              except urllib.error.HTTPError as e: raise SystemExit(f"Google API HTTP {e.code}; no retries.")
+              audio=[c for step in result.get("steps",[]) if step.get("type")=="model_output" for c in step.get("content",[]) if c.get("type")=="audio" and c.get("data")]
+              if not audio: raise SystemExit("No audio returned; no retry")
+              wav=base64.b64decode(audio[-1]["data"],validate=True)
+              with wave.open(io.BytesIO(wav),"rb") as w:
+                  duration=w.getnframes()/w.getframerate()
+                  if duration<2 or duration>30: raise SystemExit("Unexpected audio duration; no retry")
+                  if w.getsampwidth()!=2: raise SystemExit("Unexpected PCM width")
+                  samples=array.array("h",w.readframes(w.getnframes()))
+                  rms=math.sqrt(sum(s*s for s in samples)/len(samples))
+                  if rms<100: raise SystemExit("Audio near silence; no retry")
+              (out/f"voice-{i}.wav").write_bytes(wav)
+              print(f"Generated segment {i+1}: {duration:.1f}s",flush=True)
+          PY
+      - name: Encrypt review audio
+        run: |
+          cat > review-public.pem <<'PEM'
+          -----BEGIN PUBLIC KEY-----
+          MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA7OYpZxGhcfoQhfrQ6z6g
+          RNr4Qn36fpdrvan1PEUGboim4j/+lbYjdRs1qW9ujJhdyZMpBb4hnY1Ht/4h+CjT
+          IeWTORK34eaXmuq3uemSDV+mMr18uGA4Tk0JVhOA784GftvwTiRTuF3EhCH4zx0Q
+          aul8YCNrXt7avXGR3vopaEI/WjvxYlzIb+7qWtQChep78cx88Uy5R7FaCZgNo1CF
+          A9sY5Fzb8haBi1hU2KImAFb2E7qLh1vZhILpCKKAQDpWFwQ3fvBNlyLpBe1OvJX+
+          /n7qiVZyI4rrHXCVPdqQX1K4W9RtZUvXG0lRhcoe8D+UIoeq4Xy/UztgmKnHyJAE
+          EQIDAQAB
+          -----END PUBLIC KEY-----
+          PEM
+          mkdir encrypted
+          tar -czf narration.tar.gz narration
+          openssl rand -hex 32 > password
+          openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -in narration.tar.gz -out encrypted/narration.enc -pass file:password
+          openssl pkeyutl -encrypt -pubin -inkey review-public.pem -pkeyopt rsa_padding_mode:oaep -in password -out encrypted/password.enc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mill-voice-review-encrypted
+          path: encrypted/
+          retention-days: 1
